@@ -41,7 +41,8 @@ h2{margin:.2em 0;font-weight:900}
 #records li small{margin-left:auto;color:var(--mute)}
 #como ul{margin:0;padding-left:1.2em}
 #como li{margin:4px 0}
-.casa{display:inline-block;margin-top:12px;color:inherit;opacity:.8;text-decoration:none;font-weight:700}
+.alpha{display:inline-block;vertical-align:.5em;padding:2px 8px;border-radius:7px;background:#ff6b5b;color:#fff;font-size:.32em;letter-spacing:.1em}
+.casa{display:inline-block;margin:12px 8px 0;color:inherit;opacity:.8;text-decoration:none;font-weight:700}
 /* marcador */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .xp{height:10px;background:#0b0f14cc;border-bottom:1px solid #ffffff22}
@@ -146,7 +147,7 @@ h2{margin:.2em 0;font-weight:900}
 <section id="menu" class="capa">
   <div class="caja">
     <div id="logo"></div>
-    <h1><small>Tuercas</small>Chatarrería</h1>
+    <h1><small>Tuercas</small>Chatarrería <span class="alpha" title="Versión de prueba: puede cambiar mucho">ALPHA</span></h1>
     <p class="mute">Tu robot contra montañas de chatarra. Tus ataques disparan solos: muévete, junta tuercas, fusiona ataques y vence al Rey Chatarra.</p>
     <div class="fila-b"><button id="bJugar" class="btn pri">Jugar</button><button id="bComo" class="btn">Cómo se juega</button></div>
     <div id="como" class="panel" hidden>
@@ -162,7 +163,7 @@ h2{margin:.2em 0;font-weight:900}
       <div id="guia"></div>
     </div>
     <div class="panel"><h3>🏆 Tus mejores partidas</h3><div id="records"></div></div>
-    <a class="casa" href="../juegos/">🏠 Todos los juegos</a>
+    <div class="fila-b"><a class="casa" href="../juegos/?idea=chatarreria">💡 Proponer una idea</a><a class="casa" href="../juegos/">🏠 Todos los juegos</a></div>
   </div>
 </section>
 
@@ -174,7 +175,7 @@ h2{margin:.2em 0;font-weight:900}
   <div class="ventana">
     <h2>Pausa</h2>
     <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>-<kbd>4</kbd> elegir mejora · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
-    <div class="fila-b"><button id="bSigue" class="btn pri">Seguir</button><button class="btn" data-vista="vAj">Ajustes</button><button class="btn" data-vista="vEs">Estadísticas</button><button id="bSalir" class="btn">Terminar partida</button></div>
+    <div class="fila-b"><a class="btn" href="../juegos/?idea=chatarreria" style="text-decoration:none">💡 Idea</a><button id="bSigue" class="btn pri">Seguir</button><button class="btn" data-vista="vAj">Ajustes</button><button class="btn" data-vista="vEs">Estadísticas</button><button id="bSalir" class="btn">Terminar partida</button></div>
     <div id="vPrin">
       <h3>Tus ataques</h3><div id="pAt"></div>
       <h3>Tus soportes</h3><div id="pSo"></div>
@@ -197,9 +198,10 @@ h2{margin:.2em 0;font-weight:900}
     <div class="fila-b"><button id="bOtra" class="btn pri">Otra vez</button><button id="bMenu" class="btn">Menú</button></div></div>
 </section>
 
-<script>const APP_VERSION = 2;</script>
-<script src="sprites.js?v=2"></script>
-<script src="juego.js?v=2"></script>
+<script>const APP_VERSION = 3;</script>
+<script src="sprites.js?v=3"></script>
+<script src="juego.js?v=3"></script>
+<script>try { localStorage.setItem('juegos-version-chatarreria', JSON.stringify(APP_VERSION)); } catch (e) {}</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
