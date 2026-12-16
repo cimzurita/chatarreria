@@ -30,7 +30,7 @@ function miReceta() {
   if (x && x.r && (!x.id || !ses || x.id === ses.id)) return x.r;
   return A.deNombre(ses && ses.nombre || 'Chatarrero');
 }
-const YO = { w: 54, h: 92 };
+const YO = { w: 40, h: 68 };
 try {
   const r = miReceta();
   if (r) SP.carga('yo', YO.w, YO.h, window.Avatar.dibujar(r, { quieto: true, sinMarca: true }).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${YO.w * 2}" height="${YO.h * 2}" `));
@@ -856,7 +856,7 @@ function dibujar() {
       sombra(p.x, p.y + 20, 20);
       if (M && M.escudo && p.esc <= 0) { g.strokeStyle = `rgba(127,243,255,${.35 + .15 * Math.sin(J.t * 4)})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(p.x, p.y - 4, 30, 32, 0, 0, 7); g.stroke(); }
       const bob = p.mov ? Math.abs(Math.sin(J.t * 12)) * 3 : Math.sin(J.t * 3) * 1;
-      if (!(p.inv > 0 && Math.floor(J.t * 20) % 2)) { if (S.yo && S.yo.c) spr('yo', p.x, p.y - 20 - bob, { rot: p.ix * .08 }); else spr('robot', p.x, p.y - bob, { e: .31, rot: p.ix * .12 }); }
+      if (!(p.inv > 0 && Math.floor(J.t * 20) % 2)) { if (S.yo && S.yo.c) spr('yo', p.x, p.y - 12 - bob, { rot: p.ix * .08 }); else spr('robot', p.x, p.y - bob, { e: .31, rot: p.ix * .12 }); }
       g.fillStyle = '#0b0f14'; g.fillRect(p.x - 20, p.y + 28, 40, 5);
       g.fillStyle = p.vida / p.max < .3 ? '#ff6b5b' : '#5fd39a'; g.fillRect(p.x - 19, p.y + 29, 38 * p.vida / p.max, 3);
       continue;
