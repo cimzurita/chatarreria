@@ -107,8 +107,9 @@ const DIB = {
 // imagen lista para pintar: {w, h, c: canvas, b: silueta blanca para el destello al recibir daño}
 const S = {};
 let pendientes = 0, alListo = [];
-function carga(nombre, w, h) {
-  const [vw, vh, dib] = DIB[nombre], k = 2;
+function carga(nombre, w, h, svg) {
+  const k = 2;
+  if (!svg) { const [vw, vh, dib] = DIB[nombre]; svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${w * k}" height="${h * k}">${LUZ}${vol(dib)}</svg>`; }
   const s = S[nombre] = { w, h, c: null, b: null };
   const img = new Image();
   pendientes++;
@@ -121,7 +122,7 @@ function carga(nombre, w, h) {
     }
     if (--pendientes === 0) { alListo.forEach(f => f()); alListo = []; }
   };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${w * k}" height="${h * k}">${LUZ}${vol(dib)}</svg>`);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   return s;
 }
 const listo = () => new Promise(r => { if (!pendientes) r(); else alListo.push(r); });

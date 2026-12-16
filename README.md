@@ -1,13 +1,13 @@
 # Tuercas: Chatarrería
 
-Juego de supervivencia con el robot de Tuercas: te mueves, tus armas disparan solas y aguantas 15 minutos de chatarra.
+Juego de supervivencia con tu avatar de la cuenta de juegos: te mueves, tus armas disparan solas y aguantas 30 minutos de chatarra hasta vencer al Robot de Tuercas.
 
 - **Controles:** arrastra el dedo en cualquier parte (palanca virtual) o usa WASD / flechas. `Esc` o `P` pausa; `1`–`4` eligen mejora.
 - **12 ataques** (máximo 6 a la vez, nivel 1 a 5): Lanzatuercas, Chispa, Engranes, Mancha de aceite, Pulso, Llave bumerán, Láser, Clavos, Misiles, Lanzallamas, Minas y Martillo.
 - **12 soportes** (máximo 6): Blindaje, Ruedas, Imán, Turbo, Potencia, Reparación, Batería, Duplicador, Mira, Propulsor, Tornillo de la suerte y Escudo de energía.
 - **12 fusiones** (ataque al nivel 5 + su soporte) y **6 súper fusiones** (dos fusiones). La lista está en «Cómo se juega» y en la pausa.
 - **Dificultad:** con el tiempo los enemigos ganan vida, velocidad y daño; desde los 5:00 aparecen élites y los drones disparan.
-- **Jefes:** uno cada 2:30 (Aspiradora gigante, La Compactadora, Grúa magnética; cada vuelta más fuertes). A los 15:00 llega el Rey Chatarra: derrotarlo gana la partida.
+- **Jefes:** uno cada 2:30 (Aspiradora gigante, La Compactadora, Grúa magnética; cada vuelta más fuertes). A los 15:00 llega el Rey Chatarra; a los 30:00, el jefe final: el Robot de Tuercas. Derrotarlo gana la partida.
 - **Pausa:** daño y daño por segundo de cada ataque, soportes, fusiones posibles, estadísticas, y ajustes de música, efectos, sacudida y números de daño.
 - **Récords:** los 10 mejores en el navegador (sin cuenta todavía).
 

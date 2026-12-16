@@ -1,4 +1,4 @@
-// Chatarrería: sobrevive a la chatarra con tu robot de Tuercas.
+// Chatarrería: sobrevive a la chatarra con tu avatar; el robot de Tuercas es el jefe final.
 // 6 ataques y 6 soportes; ataque al nivel máximo + su soporte = fusión; dos fusiones = súper fusión.
 (function () {
 'use strict';
@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const cv = $('#cv'), g = cv.getContext('2d');
 const Q = new URLSearchParams(location.search);
 const PRUEBA = Q.has('prueba');
-const CICLO_JEFE = 150, REY = 900, MAXN = 5, RANURAS = 6;
+const CICLO_JEFE = 150, REY = 900, ROBOT = 1800, MAXN = 5, RANURAS = 6;
 let W = 0, H = 0, DPR = 1, ESC = 1;
 function medir() {
   DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -16,12 +16,25 @@ function medir() {
 }
 addEventListener('resize', medir); medir();
 
-const TAM = { robot: [46, 49], lata: [32, 32], tornillo: [24, 24], dron: [36, 32], chatarra: [54, 54], resorte: [34, 34],
+const TAM = { robot: [150, 160], lata: [32, 32], tornillo: [24, 24], dron: [36, 32], chatarra: [54, 54], resorte: [34, 34],
   aspiradora: [124, 114], compactadora: [146, 134], grua: [140, 130], rey: [190, 190],
   engrane: [30, 30], sierra: [40, 40], tuerca: [15, 15], clavo: [26, 8], misil: [28, 12], mina: [24, 24], martillo: [46, 46], llave: [26, 26],
   gema0: [13, 13], gema1: [17, 17], gema2: [22, 22], bala: [18, 18], aceite: [26, 26], iman: [26, 26], cofre: [36, 32],
   llanta: [64, 64], tubo: [80, 40], caja: [52, 52] };
 for (const k in TAM) SP.carga(k, TAM[k][0], TAM[k][1]);
+// tu avatar de la cuenta de juegos (el mismo de Monstruos, Tercia y Tuercas); sin cuenta, uno al azar fijo
+function miReceta() {
+  const lee = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const ses = lee('juegos-sesion'), x = lee('juegos-avatar'), A = window.Avatar;
+  if (!A) return null;
+  if (x && x.r && (!x.id || !ses || x.id === ses.id)) return x.r;
+  return A.deNombre(ses && ses.nombre || 'Chatarrero');
+}
+const YO = { w: 54, h: 92 };
+try {
+  const r = miReceta();
+  if (r) SP.carga('yo', YO.w, YO.h, window.Avatar.dibujar(r, { quieto: true, sinMarca: true }).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${YO.w * 2}" height="${YO.h * 2}" `));
+} catch (e) { console.warn('avatar', e); }
 const S = SP.S;
 
 // ---------- ataques ----------
@@ -104,7 +117,8 @@ const E = {
   aspiradora: { n: 'Aspiradora gigante', hp: 1500, v: 62, dmg: 14, r: 50, jefe: 1 },
   compactadora: { n: 'La Compactadora', hp: 4000, v: 42, dmg: 22, r: 58, jefe: 1 },
   grua: { n: 'Grúa magnética', hp: 6500, v: 55, dmg: 20, r: 55, jefe: 1 },
-  rey: { n: 'Rey Chatarra', hp: 45000, v: 50, dmg: 30, r: 75, jefe: 1 }
+  rey: { n: 'Rey Chatarra', hp: 45000, v: 50, dmg: 30, r: 75, jefe: 1 },
+  robot: { n: 'Robot de Tuercas', hp: 320000, v: 64, dmg: 42, r: 62, jefe: 1 }
 };
 const ORDEN_JEFES = ['aspiradora', 'compactadora', 'grua'];
 
@@ -236,7 +250,7 @@ const radioFuera = () => Math.hypot(W, H) / ESC / 2 + 40;
 function crear(k, x, y, elite) {
   const b = E[k], D = dif(J.t), ciclo = Math.floor(Math.max(0, J.jefeN - 1) / 3);
   const fe = elite === 2 ? 14 + J.eliteN : elite ? 8 : 1, fd = elite === 2 ? 2 : elite ? 1.5 : 1, fr = elite === 2 ? 1.8 : elite ? 1.4 : 1;
-  const fh = b.jefe ? (k === 'rey' ? 1 : 1 + ciclo * 1.8) : D.hp * fe;
+  const fh = b.jefe ? (k === 'rey' || k === 'robot' ? 1 : 1 + ciclo * 1.8) : D.hp * fe;
   const e = { id: idn++, k, x, y, hp: b.hp * fh, max: b.hp * fh, v: Math.min(210, b.v * (b.jefe ? 1 + ciclo * .15 : D.v)), dmg: b.dmg * (b.jefe ? 1 + J.t / 400 : D.dmg) * fd,
     xp: elite === 2 ? 40 : elite ? 20 : (b.xp || 0), r: b.r * fr, elite: b.jefe ? 0 : elite || 0, golpe: 0, flash: 0, kx: 0, ky: 0, lento: 0, eng: {}, fase: 'anda', reloj: 3, tiro: 3, llama: 4, tgx: 0, tgy: 0, dx: 0, dy: 0, salto: Math.random() };
   J.en.push(e);
@@ -271,13 +285,14 @@ function aparecer(dt) {
     const n = 26 + J.hordas * 6, rad = radioFuera() * .8, k = J.hordas % 2 ? 'tornillo' : t > 420 ? 'resorte' : 'dron';
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; crear(i % 3 ? k : 'lata', J.pj.x + Math.cos(a) * rad, J.pj.y + Math.sin(a) * rad); }
   }
-  // un jefe cada 2:30; a los 15:00, el Rey Chatarra
+  // un jefe cada 2:30; a los 15:00, el Rey Chatarra; a los 30:00, el Robot de Tuercas (jefe final)
   if (t >= (J.jefeN + 1) * CICLO_JEFE) {
     J.jefeN++;
-    const k = t >= REY && !J.reyVino ? 'rey' : ORDEN_JEFES[(J.jefeN - 1) % 3];
+    const k = t >= ROBOT && !J.robotVino ? 'robot' : t >= REY && !J.reyVino ? 'rey' : ORDEN_JEFES[(J.jefeN - 1) % 3];
     if (k === 'rey') J.reyVino = true;
+    if (k === 'robot') J.robotVino = true;
     enAnillo(k, radioFuera());
-    aviso(k === 'rey' ? '¡El Rey Chatarra! Derrótalo para ganar' : `¡${E[k].n}${J.jefeN > 3 ? ' (más fuerte)' : ''}!`, 1);
+    aviso(k === 'robot' ? '¡El Robot de Tuercas! Derrótalo para ganar' : k === 'rey' ? '¡El Rey Chatarra!' : `¡${E[k].n}${J.jefeN > 3 ? ' (más fuerte)' : ''}!`, 1);
     son('jefe');
   }
 }
@@ -301,7 +316,7 @@ function morir(e) {
   if (jefe) {
     J.jefesVivos = J.jefesVivos.filter(j => j !== e); J.est.jefes++;
     J.pk.push({ x: e.x, y: e.y, k: 'cofre' }); J.sacude = .5; son('boom');
-    if (e.k === 'rey') { aviso('¡Venciste al Rey Chatarra!'); setTimeout(() => J && !J.fin && terminar(true), 1200); }
+    if (e.k === 'robot') { aviso('¡Venciste al Robot de Tuercas!'); setTimeout(() => J && !J.fin && terminar(true), 1200); }
     else aviso(`¡Derrotaste a ${E[e.k].n}!`);
     return;
   }
@@ -485,6 +500,14 @@ function jefe(e, dt) {
     carga(5);
     if (e.tiro <= 0) { e.tiro = 2.6; rafaga(18, 170, 14 * db); }
     if (e.llama <= 0) { e.llama = 9; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; crear('chatarra', e.x + Math.cos(a) * 110, e.y + Math.sin(a) * 110, true); } }
+  } else if (e.k === 'robot') {
+    // jefe final: embiste, dispara anillos de tuercas y tornillos que persiguen, y llama élites; a media vida se enfurece
+    const furia = e.hp < e.max / 2, f = furia ? .65 : 1;
+    if (furia && !e.furia) { e.furia = true; aviso('¡El Robot de Tuercas se enfureció!', 1); son('jefe'); e.v *= 1.25; }
+    carga(4 * f);
+    if (e.tiro <= 0) { e.tiro = 2.4 * f; rafaga(furia ? 28 : 20, 180, 16 * db); }
+    if (e.fase === 'anda' && e.reloj > 1 && Math.random() < dt / (1.6 * f)) for (let i = -2; i <= 2; i++) { const a = an + i * .35; J.eb.push({ x: e.x, y: e.y - 40, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, d: 12 * db, vida: 4, rot: 0, sigue: 1 }); }
+    if (e.llama <= 0) { e.llama = 11 * f; for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; crear(['chatarra', 'resorte', 'dron', 'chatarra'][i], e.x + Math.cos(a) * 120, e.y + Math.sin(a) * 120, true); } }
   }
 }
 
@@ -688,11 +711,23 @@ function tarjeta(o) {
   if (o.t === 'arma') {
     const a = ARM[o.k], cur = J.armas[o.k], n = cur ? cur.n + 1 : 1;
     const fz = FUSIONES.find(f => ARM[f].de[0] === o.k);
-    return { ic: a.ic, n: a.n, et: cur ? `Ataque · nivel ${n}` : 'Nuevo ataque', tx: (cur ? mejoraTx(a.niv[n - 2], a.niv[n - 1]) : a.tx) + (n === MAXN && fz ? ` · Al máximo se fusiona con ${SOP[ARM[fz].de[1]].n}.` : '') };
+    let pista = null;
+    if (fz) {
+      const sp = ARM[fz].de[1];
+      pista = J.sop[sp] ? (n >= MAXN ? { ok: 2, tx: `¡Tienes ${SOP[sp].n}! Llega al nivel 5: abre un cofre para fusionarlo en ${ARM[fz].n}` } : { ok: 1, tx: `Tienes ${SOP[sp].n}: al nivel 5 se fusiona en ${ARM[fz].n}` })
+        : { ok: 0, tx: `Para fusionarlo (${ARM[fz].n}) te falta el soporte ${SOP[sp].n}` };
+    }
+    return { ic: a.ic, n: a.n, et: cur ? `Ataque · nivel ${n}` : 'Nuevo ataque', tx: cur ? mejoraTx(a.niv[n - 2], a.niv[n - 1]) : a.tx, pista, ic2: fz && pista.ok ? SOP[ARM[fz].de[1]].ic : null };
   }
   const p = SOP[o.k], n = (J.sop[o.k] || 0) + 1;
   const fz = FUSIONES.find(f => ARM[f].de[1] === o.k);
-  return { ic: p.ic, n: p.n, et: n === 1 ? 'Nuevo soporte' : `Soporte · nivel ${n}`, tx: p.tx + (n === 1 && fz ? ` Se fusiona con ${ARM[ARM[fz].de[0]].n}.` : ''), sop: 1 };
+  let pista = null;
+  if (fz) {
+    const at = ARM[fz].de[0], cur = J.armas[at];
+    pista = cur ? (cur.n >= MAXN ? { ok: 2, tx: `¡Tienes ${ARM[at].n} al nivel 5! Abre un cofre para fusionarlos en ${ARM[fz].n}` } : { ok: 1, tx: `Tienes ${ARM[at].n} (nivel ${cur.n}/5): al nivel 5 se fusionan en ${ARM[fz].n}` })
+      : tuvo(at) ? null : { ok: 0, tx: `Se fusiona con el ataque ${ARM[at].n} (no lo tienes)` };
+  }
+  return { ic: p.ic, n: p.n, et: n === 1 ? 'Nuevo soporte' : `Soporte · nivel ${n}`, tx: p.tx, sop: 1, pista, ic2: pista && pista.ok ? ARM[ARM[fz].de[0]].ic : null };
 }
 function aplicar(o) {
   if (o.t === 'cura') curar(40);
@@ -714,7 +749,7 @@ function abrirMejora() {
   $('#mejora').classList.toggle('cofre', cofre);
   $('#mTit').textContent = cofre ? '📦 ¡Abriste un cofre!' : `¡Nivel ${J.pj.niv - J.pend + 1}!`;
   $('#mSub').textContent = (cofre ? (hayFus ? '¡Puedes fusionar! O elige una mejora.' : 'Elige una mejora. (Para fusionar: ataque al nivel 5 + su soporte.)') : 'Elige una mejora') + ` · Ataques ${nAt()}/${RANURAS} · Soportes ${nSo()}/${RANURAS}`;
-  $('#ops').innerHTML = ops.map((o, i) => { const c = tarjeta(o); return `<button class="op${c.fus ? ' ' + c.fus : ''}${c.sop ? ' sop' : ''}" data-op="${i}"><span class="ic">${SP.icono(c.ic)}${c.ic2 ? `<span class="ic2">${SP.icono(c.ic2)}</span>` : ''}</span><span class="tx"><small>${c.et}</small><b>${c.n}</b><span>${c.tx}</span></span><kbd>${i + 1}</kbd></button>`; }).join('');
+  $('#ops').innerHTML = ops.map((o, i) => { const c = tarjeta(o); return `<button class="op${c.fus ? ' ' + c.fus : ''}${c.sop ? ' sop' : ''}" data-op="${i}"><span class="ic">${SP.icono(c.ic)}${c.ic2 ? `<span class="ic2">${SP.icono(c.ic2)}</span>` : ''}</span><span class="tx"><small>${c.et}</small><b>${c.n}</b><span>${c.tx}</span>${c.pista ? `<em class="pista p${c.pista.ok}">${['🔧', '✅', '⚡'][c.pista.ok]} ${c.pista.tx}</em>` : ''}</span><kbd>${i + 1}</kbd></button>`; }).join('');
   $('#mejora').hidden = false;
   son('nivel');
   setTimeout(() => { const b = $('#ops button'); if (b) b.focus(); }, 50);
@@ -797,7 +832,7 @@ function dibujar() {
   // minas y avisos de los jefes
   for (const n of J.minas) { spr('mina', n.x, n.y, { a: n.arm > 0 ? .6 : 1 }); if (n.arm <= 0 && Math.floor((J.t - n.t0) * 4) % 2) { g.fillStyle = '#ff4d5e'; g.beginPath(); g.arc(n.x, n.y - 3, 4, 0, 7); g.fill(); } }
   for (const e of J.en) {
-    if ((e.k === 'aspiradora' || e.k === 'rey') && e.fase === 'apunta') {
+    if ((e.k === 'aspiradora' || e.k === 'rey' || e.k === 'robot') && e.fase === 'apunta') {
       g.strokeStyle = 'rgba(255,77,94,.6)'; g.lineWidth = e.r * 1.6; g.lineCap = 'round'; g.globalAlpha = .25 + .25 * Math.sin(J.t * 30);
       g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + e.dx * 300, e.y + e.dy * 300); g.stroke(); g.globalAlpha = 1;
     }
@@ -821,7 +856,7 @@ function dibujar() {
       sombra(p.x, p.y + 20, 20);
       if (M && M.escudo && p.esc <= 0) { g.strokeStyle = `rgba(127,243,255,${.35 + .15 * Math.sin(J.t * 4)})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(p.x, p.y - 4, 30, 32, 0, 0, 7); g.stroke(); }
       const bob = p.mov ? Math.abs(Math.sin(J.t * 12)) * 3 : Math.sin(J.t * 3) * 1;
-      if (!(p.inv > 0 && Math.floor(J.t * 20) % 2)) spr('robot', p.x, p.y - bob, { rot: p.ix * .12 });
+      if (!(p.inv > 0 && Math.floor(J.t * 20) % 2)) { if (S.yo && S.yo.c) spr('yo', p.x, p.y - 20 - bob, { rot: p.ix * .08 }); else spr('robot', p.x, p.y - bob, { e: .31, rot: p.ix * .12 }); }
       g.fillStyle = '#0b0f14'; g.fillRect(p.x - 20, p.y + 28, 40, 5);
       g.fillStyle = p.vida / p.max < .3 ? '#ff6b5b' : '#5fd39a'; g.fillRect(p.x - 19, p.y + 29, 38 * p.vida / p.max, 3);
       continue;
@@ -832,7 +867,7 @@ function dibujar() {
     sombra(e.x, e.y + (sz ? sz.h * .38 * es : e.r), e.r * (b.jefe ? 1.1 : 1.05));
     const vuela = e.k === 'dron' ? -10 + Math.sin(J.t * 6 + e.id) * 3 : e.k === 'resorte' && e.salto < .35 ? -Math.sin(e.salto / .35 * Math.PI) * 18 : 0;
     const ey = 1 + Math.sin(J.t * 10 + e.id) * (b.jefe ? .02 : .06);
-    spr(e.k, e.x, e.y + vuela, { e: es, ey, fx: J.pj.x < e.x, blanco: e.flash > 0, rot: (e.k === 'aspiradora' || e.k === 'rey') && e.fase === 'carga' ? Math.sin(J.t * 40) * .08 : 0 });
+    spr(e.k, e.x, e.y + vuela, { e: es, ey, fx: J.pj.x < e.x, blanco: e.flash > 0, rot: (e.k === 'aspiradora' || e.k === 'rey' || e.k === 'robot') && e.fase === 'carga' ? Math.sin(J.t * 40) * .08 : 0 });
   }
   // armas que giran
   for (const k in J.armas) {
@@ -906,7 +941,7 @@ function hud() {
   const jb = $('#jefeBar'), j = J.jefesVivos[0];
   if (j) { jb.hidden = false; $('#jefeN').textContent = E[j.k].n + (J.jefesVivos.length > 1 ? ` (+${J.jefesVivos.length - 1})` : ''); $('#jefeV').style.width = (100 * Math.max(0, j.hp) / j.max) + '%'; }
   else jb.hidden = true;
-  $('#hSig').textContent = (J.reyVino ? '' : `Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)} · `) + `Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}`;
+  $('#hSig').textContent = (J.robotVino ? '' : `Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)} · `) + `Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}`;
 }
 const slot = (ic, n, t, cls) => `<span class="slot ${cls}" title="${t}">${SP.icono(ic)}<b>${n}</b></span>`;
 function pintarArmas() {
@@ -924,7 +959,7 @@ const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n).toLoca
 function pintarPausa() {
   const p = J.pj, m = mods();
   const tot = Object.values(J.armas).reduce((t, a) => t + a.dmg, 0) || 1;
-  const prox = (J.reyVino ? '' : `<span>👹 Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)}</span>`) + `<span>📦 Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}</span>`;
+  const prox = (J.robotVino ? '' : `<span>👹 Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)}</span>`) + `<span>📦 Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}</span>`;
   $('#pRes').innerHTML = `<span>⏱ ${reloj(J.t)}</span><span>Nv ${p.niv}</span><span>⚙ ${J.kills} chatarra</span>${prox}`;
   const pips = n => `<i class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</i>`;
   // ataques: ranuras con barra de daño
@@ -1009,7 +1044,7 @@ function terminar(gano) {
   J.fin = true; J.pausa = true;
   const r = { t: J.t, niv: J.pj.niv, kills: J.kills, gano, fecha: Date.now() };
   const pos = guardar(r);
-  $('#fTit').textContent = gano ? '¡Venciste al Rey Chatarra!' : 'Tu robot quedó hecho chatarra';
+  $('#fTit').textContent = gano ? '¡Venciste al Robot de Tuercas!' : 'Quedaste hecho chatarra';
   $('#fDatos').innerHTML = `<div><b>${reloj(r.t)}</b><small>tiempo</small></div><div><b>${r.niv}</b><small>nivel</small></div><div><b>${r.kills}</b><small>chatarra</small></div><div><b>${fmt(J.est.dano)}</b><small>daño</small></div>`;
   $('#fPos').textContent = pos === 0 ? '¡Nuevo récord!' : pos > 0 && pos < 10 ? `Lugar ${pos + 1} de tus mejores partidas` : '';
   $('#fArmas').innerHTML = $('#hAt').innerHTML + $('#hSo').innerHTML;
