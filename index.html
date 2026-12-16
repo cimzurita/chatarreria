@@ -93,40 +93,78 @@ h2{margin:.2em 0;font-weight:900}
 .datos small{color:var(--mute)}
 .armas-fin{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #fPos{color:var(--evo);font-weight:900;min-height:1.4em}
-/* pausa */
-.ventana{width:min(720px,100%);background:linear-gradient(#24476e,#1a3557);border:3px solid #cfe3ff;border-radius:16px;padding:16px 18px;box-shadow:0 0 0 3px #0b1a2e,0 20px 40px #000a;text-align:left}
-.ventana h2{text-align:center;font-size:1.6rem}
-.teclas{text-align:center;color:#cfe3ff;font-size:.85rem;margin:2px 0 10px}
-.teclas kbd{font:inherit;font-weight:800;border:1px solid #cfe3ff88;border-radius:5px;padding:0 5px;background:#0b1a2e66}
-.ventana .fila-b{margin:8px 0 12px}
-.ventana .btn{background:#0b1a2e66;border-color:#cfe3ffaa}
-.ventana .btn.pri{background:var(--acc);border-color:var(--acc);color:#2a1d00}
-.ventana .btn.on{background:#cfe3ff;color:#14243a}
-.ventana h3{color:var(--acc);font-size:1rem;margin:12px 0 6px}
-.ventana table{width:100%;border-collapse:collapse;font-size:.9rem}
-.ventana th{color:#cfe3ff;font-size:.75rem;font-weight:700;text-align:right;padding:2px 6px}
-.ventana td{padding:4px 6px;border-top:1px solid #cfe3ff22;text-align:right;font-variant-numeric:tabular-nums}
-.ventana td:first-child,.ventana td:nth-child(2){text-align:left}
-.ventana tfoot td{font-weight:900;border-top:2px solid #cfe3ff55}
-.ventana td small{color:#cfe3ff;font-size:.75rem}
-.mini{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:5px}.mini svg{width:100%;height:100%}
-.chip{font-size:.7rem;font-weight:800;padding:1px 8px;border-radius:6px;background:#9aa6b2;color:#14243a}
-.chip.fusion{background:var(--evo)}.chip.super{background:#d69bff}
-.chipso{display:inline-flex;align-items:center;gap:5px;margin:2px 6px 2px 0;padding:3px 9px 3px 4px;border-radius:20px;background:#0b1a2e66;border:1px solid #cfe3ff33;font-size:.88rem}
-.chipso svg{width:20px;height:20px}.chipso small{color:#cfe3ff}
-.recetas{list-style:none;margin:0;padding:0;font-size:.88rem}
-.recetas li{padding:3px 0;color:#cfe3ffaa}
-.recetas li .ok{color:#9dff9d}
-.recetas li b{color:var(--evo)}.recetas li b.sup{color:#d69bff}
-.recetas li.lista{color:#fff}.recetas li.lista::before{content:'⚡ '}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}
-.grid div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #cfe3ff22;font-size:.88rem}
-.grid span{color:#cfe3ff}
-@media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.ventana{padding:12px}.ventana td:nth-child(2){display:none}}
+/* pausa: tablero de taller de chatarra */
+.taller{position:relative;width:min(860px,100%);background:linear-gradient(#2b3440,#1c232c);border:3px solid #455366;border-radius:14px;box-shadow:inset 0 2px 0 #5b6b7f,inset 0 -3px 0 #0e1319,0 0 0 3px #0b0f14,0 24px 48px #000c;text-align:left;overflow:hidden}
+.taller::before,.taller::after{content:'';position:absolute;top:22px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9aa6b2,#3a4757 70%);box-shadow:0 1px 0 #000}
+.taller::before{left:10px}.taller::after{right:10px}
+.franja{height:10px;background:repeating-linear-gradient(-45deg,#ffb02e 0 14px,#1b2330 14px 28px)}
+.tcab{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 16px 4px}
+.placa-tit{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.6rem;letter-spacing:.3em;padding:4px 16px 4px 26px;border-radius:10px;background:linear-gradient(#ffc25a,#e89a17);color:#2a1d00;box-shadow:inset 0 2px 0 #ffe0a0,inset 0 -3px 0 #a86a00,0 3px 0 #000a;text-shadow:0 1px 0 #ffe0a0}
+.rem{width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7,#6b4a00);display:inline-block}
+.resumen{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.resumen span{font-size:.82rem;font-weight:800;padding:2px 10px;border-radius:20px;background:#0b0f14aa;border:1px solid #ffffff1f}
+.tbot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 14px 4px}
+.tbot .btn{background:linear-gradient(#3a4757,#26313d);border:2px solid #56667a;box-shadow:0 3px 0 #0b0f14;padding:.5em 1em;text-decoration:none;color:var(--ink);font-size:.95rem}
+.tbot .btn.pri{background:linear-gradient(#ffc25a,#ffb02e);border-color:#ffb02e;color:#2a1d00;box-shadow:0 3px 0 #a86a00}
+.tbot .btn.on{background:linear-gradient(#8fe3ff,#3fa7ff);border-color:#8fe3ff;color:#0b1a2e}
+.tbot .btn.peligro{border-color:#a8433a;color:#ffb3aa}
+.tcuerpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 14px 4px;max-height:calc(100dvh - 230px);overflow:auto}
+.placa{position:relative;background:#141a22;border:2px solid #2f3b4a;border-radius:10px;padding:22px 12px 10px;box-shadow:inset 0 2px 6px #0008}
+.placa.ancha{grid-column:1/-1}
+.placa::before,.placa::after{content:'';position:absolute;top:6px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8592a0,#2f3b4a 75%)}
+.placa::before{left:6px}.placa::after{right:6px}
+.etq{position:absolute;top:-11px;left:16px;margin:0;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em;padding:2px 10px;border-radius:6px;background:#ffb02e;color:#2a1d00;box-shadow:0 2px 0 #a86a00}
+.etq small{font-weight:800;text-transform:none;letter-spacing:0;margin-left:6px;color:#5a3d00}
+.ranuras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tcuerpo>*,.ranura,.ranura .info{min-width:0}
+.ranura{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:#1c242e;border:1px solid #2f3b4a}
+.ranura.fusion{border-color:#ffd23f88;background:linear-gradient(90deg,#2e2a17,#1c242e)}.ranura.super{border-color:#d69bff88;background:linear-gradient(90deg,#2a1d3d,#1c242e)}
+.ranura.vacia{border-style:dashed;opacity:.55}
+.caja-ic{flex:none;width:42px;height:42px;border-radius:9px;background:#0b0f14;border:1px solid #3a4757;display:grid;place-items:center;box-shadow:inset 0 2px 4px #000a}
+.caja-ic svg{width:32px;height:32px}
+.ranura .info{flex:1;min-width:0}
+.ranura .nom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ranura .nom b{font-size:.92rem}
+.chip{font-size:.62rem;font-weight:900;padding:0 6px;border-radius:5px;background:#56667a;color:#e9eef3;text-transform:uppercase;letter-spacing:.05em}
+.chip.fusion{background:var(--evo);color:#2a2000}.chip.super{background:#d69bff;color:#2b1247}
+.pips{display:inline-flex;gap:2px;margin-left:auto}.pips i{width:7px;height:7px;border-radius:2px;background:#2f3b4a}.pips i.on{background:#ffb02e;box-shadow:0 0 4px #ffb02e}
+.barra{height:6px;border-radius:4px;background:#0b0f14;margin:5px 0 3px;overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,#ff7a2e,#ffd23f)}
+.nums{display:flex;justify-content:space-between;font-size:.72rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.hexas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hexa{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.hexa .hx{width:50px;height:56px;display:grid;place-items:center;background:linear-gradient(#56667a,#2f3b4a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hexa .hx svg{width:30px;height:30px}
+.hexa.vacia .hx{background:#1c242e;opacity:.6}
+.hexa b{font-size:.72rem;line-height:1.1}
+.hexa .pips{margin:0}
+.plano{background:#0f2a47;background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);background-size:16px 16px;border-color:#2b5a8a}
+.plano .etq{background:#8fe3ff;color:#0b1a2e;box-shadow:0 2px 0 #2b6f8a}
+.planos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.planos li{display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px dashed #8fe3ff55;border-radius:8px;color:#cfe3ff}
+.planos li em{font-style:normal;font-weight:900;color:#8fe3ff}
+.planos li div{display:flex;flex-direction:column;margin-left:6px;min-width:0}
+.planos li b{font-size:.85rem;color:#fff}.planos li small{font-size:.7rem;color:#9fc3e6}
+.planos li.lista{border-style:solid;border-color:var(--evo);background:#ffd23f18}.planos li.lista small{color:var(--evo);font-weight:800}
+.planos li.sup b{color:#e8c8ff}
+.pic{width:28px;height:28px;flex:none;border-radius:6px;background:#0b1a2e;display:grid;place-items:center}.pic svg{width:22px;height:22px}
+.nota{color:#cfe3ff;font-size:.85rem;margin:0}
+.medidores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.med{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:#1c242e;border-left:3px solid #ffb02e}
+.med .e{grid-row:1/3;font-size:1.1rem}
+.med .l{font-size:.68rem;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.med b{font-size:.95rem;font-variant-numeric:tabular-nums}
+.med .mb{grid-column:1/-1;height:4px;border-radius:3px;background:#0b0f14;margin-top:4px;overflow:hidden}.med .mb i{display:block;height:100%;background:#5fd39a}
+.peligro .etq{background:#ff6b5b;color:#2a0500;box-shadow:0 2px 0 #8a2a20}.peligro .med{border-left-color:#ff6b5b}
+.teclas{text-align:center;color:var(--mute);font-size:.8rem;padding:8px 10px 10px}
+.teclas kbd{font:inherit;font-weight:800;border:1px solid #56667a;border-radius:5px;padding:0 5px;background:#0b0f14;color:var(--ink)}
+@media (max-width:640px){.taller{width:100%}.tcuerpo{grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 260px)}.ranuras{grid-template-columns:minmax(0,1fr)}.medidores{grid-template-columns:repeat(2,minmax(0,1fr))}.tbot .btn{font-size:.85rem;padding:.45em .8em}.placa-tit{font-size:1.25rem}}
+#mejora.cofre h2{color:var(--evo)}
 .ajuste{display:flex;align-items:center;gap:12px;margin:10px 0}
 .ajuste label{min-width:90px;font-weight:800}
 .ajuste input[type=range]{flex:1;accent-color:var(--acc)}
 .ajuste input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.recetas{list-style:none;margin:0;padding:0;font-size:.88rem}.recetas li{padding:3px 0}.recetas li b{color:var(--evo)}.recetas li b.sup{color:#d69bff}
+.mini{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:5px}.mini svg{width:100%;height:100%}
 #guia h4{margin:10px 0 4px;color:var(--acc)}#guia .recetas li{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#logo svg{animation:none}.op{transition:none}}
 </style>
@@ -156,7 +194,8 @@ h2{margin:.2em 0;font-weight:900}
         <li><b>Moverte:</b> arrastra el dedo en cualquier parte de la pantalla (o usa WASD / flechas). Esc o P: pausa.</li>
         <li><b>Atacar:</b> tus ataques disparan solos. Recoge tuercas para subir de nivel y elegir mejoras.</li>
         <li><b>Ataques y soportes:</b> puedes llevar hasta 6 ataques y 6 soportes, cada uno hasta el nivel 5.</li>
-        <li><b>Fusión:</b> un ataque al nivel 5 + su soporte se fusionan en un ataque mucho más fuerte. Dos fusiones compatibles forman una <b>súper fusión</b>.</li>
+        <li><b>Élites y cofres:</b> cada minuto aparece un élite (con aura y flecha que lo señala). Destrúyelo: deja un cofre con una mejora.</li>
+        <li><b>Fusión:</b> al abrir un cofre, un ataque al nivel 5 + su soporte se fusionan en un ataque mucho más fuerte. Dos fusiones compatibles forman una <b>súper fusión</b>.</li>
         <li><b>Jefes:</b> uno cada 2:30, cada vez más fuertes; sueltan un cofre. A los 15:00 llega el <b>Rey Chatarra</b>: derrótalo para ganar.</li>
         <li>Con el tiempo los enemigos son más rápidos y pegan más: no te quedes quieto.</li>
       </ul>
@@ -172,24 +211,36 @@ h2{margin:.2em 0;font-weight:900}
 </section>
 
 <section id="pausa" class="capa" hidden>
-  <div class="ventana">
-    <h2>Pausa</h2>
-    <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>-<kbd>4</kbd> elegir mejora · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
-    <div class="fila-b"><a class="btn" href="../juegos/?idea=chatarreria" style="text-decoration:none">💡 Idea</a><button id="bSigue" class="btn pri">Seguir</button><button class="btn" data-vista="vAj">Ajustes</button><button class="btn" data-vista="vEs">Estadísticas</button><button id="bSalir" class="btn">Terminar partida</button></div>
-    <div id="vPrin">
-      <h3>Tus ataques</h3><div id="pAt"></div>
-      <h3>Tus soportes</h3><div id="pSo"></div>
-      <h3>Fusiones</h3><div id="pFu"></div>
-      <h3>Tus estadísticas</h3><div id="pEst" class="grid"></div>
+  <div class="taller">
+    <div class="franja"></div>
+    <header class="tcab">
+      <div class="placa-tit"><i class="rem"></i>PAUSA<i class="rem"></i></div>
+      <div id="pRes" class="resumen"></div>
+    </header>
+    <div class="tbot">
+      <button id="bSigue" class="btn pri">▶ Seguir</button>
+      <button class="btn" data-vista="vAj">🎛 Ajustes</button>
+      <button class="btn" data-vista="vEs">📋 Estadísticas</button>
+      <a class="btn" href="../juegos/?idea=chatarreria">💡 Idea</a>
+      <button id="bSalir" class="btn peligro">✖ Terminar</button>
     </div>
-    <div id="vAj" hidden>
-      <h3>Ajustes</h3>
-      <div class="ajuste"><label for="aMu">🎵 Música</label><input id="aMu" type="range" min="0" max="100"></div>
-      <div class="ajuste"><label for="aFx">🔊 Efectos</label><input id="aFx" type="range" min="0" max="100"></div>
-      <div class="ajuste"><input id="aSa" type="checkbox"><label for="aSa">Sacudir la pantalla con los golpes</label></div>
-      <div class="ajuste"><input id="aNu" type="checkbox"><label for="aNu">Mostrar números de daño</label></div>
+    <div id="vPrin" class="tcuerpo">
+      <section class="placa ancha"><h3 class="etq">🔧 Ataques <small id="pAtN"></small></h3><div id="pAt" class="ranuras"></div></section>
+      <section class="placa"><h3 class="etq">⚙ Soportes <small id="pSoN"></small></h3><div id="pSo" class="hexas"></div></section>
+      <section class="placa plano"><h3 class="etq">📐 Planos de fusión</h3><div id="pFu"></div></section>
+      <section class="placa ancha"><h3 class="etq">🤖 Tu robot</h3><div id="pEst" class="medidores"></div></section>
     </div>
-    <div id="vEs" hidden></div>
+    <div id="vAj" class="tcuerpo" hidden>
+      <section class="placa ancha"><h3 class="etq">🎛 Ajustes</h3>
+        <div class="ajuste"><label for="aMu">🎵 Música</label><input id="aMu" type="range" min="0" max="100"></div>
+        <div class="ajuste"><label for="aFx">🔊 Efectos</label><input id="aFx" type="range" min="0" max="100"></div>
+        <div class="ajuste"><input id="aSa" type="checkbox"><label for="aSa">Sacudir la pantalla con los golpes</label></div>
+        <div class="ajuste"><input id="aNu" type="checkbox"><label for="aNu">Mostrar números de daño</label></div>
+      </section>
+    </div>
+    <div id="vEs" class="tcuerpo" hidden></div>
+    <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>–<kbd>4</kbd> elegir mejora · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
+    <div class="franja"></div>
   </div>
 </section>
 
@@ -198,9 +249,9 @@ h2{margin:.2em 0;font-weight:900}
     <div class="fila-b"><button id="bOtra" class="btn pri">Otra vez</button><button id="bMenu" class="btn">Menú</button></div></div>
 </section>
 
-<script>const APP_VERSION = 3;</script>
-<script src="sprites.js?v=3"></script>
-<script src="juego.js?v=3"></script>
+<script>const APP_VERSION = 4;</script>
+<script src="sprites.js?v=4"></script>
+<script src="juego.js?v=4"></script>
 <script>try { localStorage.setItem('juegos-version-chatarreria', JSON.stringify(APP_VERSION)); } catch (e) {}</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

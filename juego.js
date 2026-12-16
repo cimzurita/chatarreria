@@ -180,11 +180,11 @@ const sig = n => Math.floor(3 + n * 3 + n * n * .22);
 function nueva() {
   J = { t: 0, pj: { x: 0, y: 0, vida: 100, max: 100, niv: 1, xp: 0, sig: sig(1), inv: 0, mov: 0, ix: 0, fx: 1, fy: 0, esc: 0 },
     armas: {}, sop: {}, en: [], ba: [], eb: [], ge: [], ch: [], pk: [], fx: [], tx: [], pt: [], minas: [], golpes: [], vort: [],
-    kills: 0, jefesVivos: [], jefeN: 0, cam: { x: 0, y: 0 }, sacude: 0, rojo: 0, pausa: false, fin: false, acc: 0, hordas: 0, pend: 0, cofre: false,
+    kills: 0, jefesVivos: [], jefeN: 0, cam: { x: 0, y: 0 }, sacude: 0, rojo: 0, pausa: false, fin: false, acc: 0, hordas: 0, pend: 0, cofres: 0, eliteN: 0, modoCofre: false,
     est: { dano: 0, recibido: 0, curado: 0, tuercas: 0, elites: 0, jefes: 0, bloqueos: 0, fusiones: 0 } };
   darArma('tuercas');
   if (PRUEBA) {
-    if (Q.get('t')) { J.t = +Q.get('t'); J.jefeN = Math.floor(J.t / CICLO_JEFE); J.hordas = Math.floor((J.t + 75) / CICLO_JEFE); J.pj.niv = 1 + Math.floor(J.t / 25); J.pj.sig = sig(J.pj.niv); }
+    if (Q.get('t')) { J.t = +Q.get('t'); J.jefeN = Math.floor(J.t / CICLO_JEFE); J.eliteN = Math.floor(J.t / 60); J.hordas = Math.floor((J.t + 75) / CICLO_JEFE); J.pj.niv = 1 + Math.floor(J.t / 25); J.pj.sig = sig(J.pj.niv); }
     const ar = (Q.get('armas') || '').split(',').filter(k => ARM[k]);
     if (ar.length && !ar.includes('tuercas')) delete J.armas.tuercas;
     ar.forEach(k => { darArma(k); if (ARM[k].niv) J.armas[k].n = MAXN; });
@@ -235,9 +235,10 @@ function alAzar(n, rango) {
 const radioFuera = () => Math.hypot(W, H) / ESC / 2 + 40;
 function crear(k, x, y, elite) {
   const b = E[k], D = dif(J.t), ciclo = Math.floor(Math.max(0, J.jefeN - 1) / 3);
-  const fh = b.jefe ? (k === 'rey' ? 1 : 1 + ciclo * 1.8) : D.hp * (elite ? 8 : 1);
-  const e = { id: idn++, k, x, y, hp: b.hp * fh, max: b.hp * fh, v: Math.min(210, b.v * (b.jefe ? 1 + ciclo * .15 : D.v)), dmg: b.dmg * (b.jefe ? 1 + J.t / 400 : D.dmg) * (elite ? 1.5 : 1),
-    xp: elite ? 20 : (b.xp || 0), r: b.r * (elite ? 1.4 : 1), elite: !!elite, golpe: 0, flash: 0, kx: 0, ky: 0, lento: 0, eng: {}, fase: 'anda', reloj: 3, tiro: 3, llama: 4, tgx: 0, tgy: 0, dx: 0, dy: 0, salto: Math.random() };
+  const fe = elite === 2 ? 14 + J.eliteN : elite ? 8 : 1, fd = elite === 2 ? 2 : elite ? 1.5 : 1, fr = elite === 2 ? 1.8 : elite ? 1.4 : 1;
+  const fh = b.jefe ? (k === 'rey' ? 1 : 1 + ciclo * 1.8) : D.hp * fe;
+  const e = { id: idn++, k, x, y, hp: b.hp * fh, max: b.hp * fh, v: Math.min(210, b.v * (b.jefe ? 1 + ciclo * .15 : D.v)), dmg: b.dmg * (b.jefe ? 1 + J.t / 400 : D.dmg) * fd,
+    xp: elite === 2 ? 40 : elite ? 20 : (b.xp || 0), r: b.r * fr, elite: b.jefe ? 0 : elite || 0, golpe: 0, flash: 0, kx: 0, ky: 0, lento: 0, eng: {}, fase: 'anda', reloj: 3, tiro: 3, llama: 4, tgx: 0, tgy: 0, dx: 0, dy: 0, salto: Math.random() };
   J.en.push(e);
   if (b.jefe) J.jefesVivos.push(e);
   return e;
@@ -257,6 +258,13 @@ function aparecer(dt) {
   if (J.jefesVivos.length) rate *= .6;
   J.acc += rate * dt;
   while (J.acc >= 1) { J.acc--; if (J.en.length < 400) enAnillo(elegir(t), radioFuera(), t > 300 && Math.random() < .025); }
+  // cada minuto, un élite con más vida y daño que deja un cofre
+  if (t >= (J.eliteN + 1) * 60) {
+    J.eliteN++;
+    const k = t > 420 ? ['chatarra', 'resorte', 'dron'][J.eliteN % 3] : t > 240 ? ['chatarra', 'dron'][J.eliteN % 2] : t > 150 ? 'dron' : 'lata';
+    enAnillo(k, radioFuera(), 2);
+    aviso('¡Apareció un élite! Destrúyelo para ganar un cofre');
+  }
   // hordas a la mitad entre jefes
   if (t >= J.hordas * CICLO_JEFE + 75) {
     J.hordas++; aviso('¡Horda!');
@@ -298,6 +306,7 @@ function morir(e) {
     return;
   }
   if (e.elite) { J.est.elites++; if (Math.random() < .3) J.pk.push({ x: e.x + 10, y: e.y, k: 'aceite' }); }
+  if (e.elite === 2) { J.pk.push({ x: e.x, y: e.y, k: 'cofre' }); aviso('¡Élite destruido! Dejó un cofre'); son('boom'); }
   if (e.xp) { const v = e.xp * (Math.random() < .04 * M.suerte ? 3 : 1); J.ge.push({ x: e.x, y: e.y, v, k: v >= 5 ? 'gema2' : v >= 2 ? 'gema1' : 'gema0', at: false, vv: 0 }); }
   const r = Math.random() / M.suerte;
   if (r < 1 / 90) J.pk.push({ x: e.x, y: e.y, k: 'aceite' });
@@ -615,7 +624,7 @@ function paso(dt) {
       k.ok = true;
       if (k.k === 'aceite') { curar(30); flota('+30', '#9dff9d'); son('cura'); }
       else if (k.k === 'iman') { J.ge.forEach(t => t.at = true); flota('¡Imán!', '#ff8a94'); }
-      else { curar(30); J.pend++; J.cofre = true; }
+      else { curar(20); J.cofres++; }
     }
   }
   J.pk = J.pk.filter(k => !k.ok);
@@ -629,7 +638,7 @@ function paso(dt) {
   if (J.sacude > 0) J.sacude -= dt;
   if (J.rojo > 0) J.rojo -= dt;
 
-  if (J.pend > 0 && !J.fin) abrirMejora();
+  if ((J.pend > 0 || J.cofres > 0) && !J.fin) abrirMejora();
 }
 function ganar(v) {
   const p = J.pj; p.xp += v; J.est.tuercas += v; son('tuerca');
@@ -649,14 +658,13 @@ function fusionesListas() {
 function contiene(f, k) { const d = ARM[f]; return !!d.de && d.de.some(x => x === k || (ARM[x] && contiene(x, k))); }
 const tuvo = k => Object.keys(J.armas).some(a => ARM[a].clase !== 'base' && contiene(a, k));
 function opciones() {
-  const L = [], fus = fusionesListas();
+  const L = [], fus = J.modoCofre ? fusionesListas() : [];
   for (const k in J.armas) if (ARM[k].niv && J.armas[k].n < MAXN) L.push({ k, t: 'arma' });
   if (nAt() < RANURAS) for (const k of BASES) if (!J.armas[k] && !tuvo(k)) L.push({ k, t: 'arma' });
   for (const k in SOP) { const n = J.sop[k] || 0; if (n < MAXN && (n > 0 || nSo() < RANURAS)) L.push({ k, t: 'sop' }); }
   for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
   const cuantas = (J.sop.suerte || 0) >= 3 ? 4 : 3;
   let r = [...fus, ...L].slice(0, cuantas);
-  if (J.cofre && fus.length) r = [fus[0]];
   if (!r.length) r = [{ t: 'cura' }];
   return r;
 }
@@ -700,10 +708,12 @@ function aplicar(o) {
 let ops = [];
 function abrirMejora() {
   J.pausa = true;
+  const cofre = J.modoCofre = J.cofres > 0;
   ops = opciones();
-  const cofre = J.cofre;
-  $('#mTit').textContent = cofre ? '¡Abriste un cofre!' : `¡Nivel ${J.pj.niv - J.pend + 1}!`;
-  $('#mSub').textContent = (cofre ? (ops[0].t === 'fus' ? '¡Fusión!' : 'Elige una mejora. Recuperaste 30 de vida.') : 'Elige una mejora') + ` · Ataques ${nAt()}/${RANURAS} · Soportes ${nSo()}/${RANURAS}`;
+  const hayFus = ops.some(o => o.t === 'fus');
+  $('#mejora').classList.toggle('cofre', cofre);
+  $('#mTit').textContent = cofre ? '📦 ¡Abriste un cofre!' : `¡Nivel ${J.pj.niv - J.pend + 1}!`;
+  $('#mSub').textContent = (cofre ? (hayFus ? '¡Puedes fusionar! O elige una mejora.' : 'Elige una mejora. (Para fusionar: ataque al nivel 5 + su soporte.)') : 'Elige una mejora') + ` · Ataques ${nAt()}/${RANURAS} · Soportes ${nSo()}/${RANURAS}`;
   $('#ops').innerHTML = ops.map((o, i) => { const c = tarjeta(o); return `<button class="op${c.fus ? ' ' + c.fus : ''}${c.sop ? ' sop' : ''}" data-op="${i}"><span class="ic">${SP.icono(c.ic)}${c.ic2 ? `<span class="ic2">${SP.icono(c.ic2)}</span>` : ''}</span><span class="tx"><small>${c.et}</small><b>${c.n}</b><span>${c.tx}</span></span><kbd>${i + 1}</kbd></button>`; }).join('');
   $('#mejora').hidden = false;
   son('nivel');
@@ -713,9 +723,10 @@ function abrirMejora() {
 function elegirOp(i) {
   if ($('#mejora').hidden || !ops[i]) return;
   aplicar(ops[i]);
-  J.pend--; J.cofre = false;
+  if (J.modoCofre) J.cofres--; else J.pend--;
+  J.modoCofre = false;
   $('#mejora').hidden = true;
-  if (J.pend > 0) abrirMejora(); else { J.pausa = false; ultimo = performance.now(); }
+  if (J.pend > 0 || J.cofres > 0) abrirMejora(); else { J.pausa = false; ultimo = performance.now(); }
 }
 $('#ops').addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) elegirOp(+b.dataset.op); });
 
@@ -815,8 +826,9 @@ function dibujar() {
       g.fillStyle = p.vida / p.max < .3 ? '#ff6b5b' : '#5fd39a'; g.fillRect(p.x - 19, p.y + 29, 38 * p.vida / p.max, 3);
       continue;
     }
-    const b = E[e.k], sz = S[e.k], es = e.elite ? 1.4 : 1;
-    if (e.elite) { g.fillStyle = 'rgba(255,210,63,.22)'; g.beginPath(); g.ellipse(e.x, e.y + 6, e.r * 1.3, e.r * .6, 0, 0, 7); g.fill(); }
+    const b = E[e.k], sz = S[e.k], es = e.elite === 2 ? 1.8 : e.elite ? 1.4 : 1;
+    if (e.elite) { g.fillStyle = e.elite === 2 ? `rgba(255,${120 + 60 * Math.sin(J.t * 6)},40,.35)` : 'rgba(255,210,63,.22)'; g.beginPath(); g.ellipse(e.x, e.y + 6, e.r * 1.3, e.r * .6, 0, 0, 7); g.fill(); }
+    if (e.elite === 2) { const w = e.r * 2; g.fillStyle = '#0b0f14'; g.fillRect(e.x - w / 2, e.y - e.r * 1.9, w, 6); g.fillStyle = '#ffb02e'; g.fillRect(e.x - w / 2 + 1, e.y - e.r * 1.9 + 1, (w - 2) * Math.max(0, e.hp) / e.max, 4); }
     sombra(e.x, e.y + (sz ? sz.h * .38 * es : e.r), e.r * (b.jefe ? 1.1 : 1.05));
     const vuela = e.k === 'dron' ? -10 + Math.sin(J.t * 6 + e.id) * 3 : e.k === 'resorte' && e.salto < .35 ? -Math.sin(e.salto / .35 * Math.PI) * 18 : 0;
     const ey = 1 + Math.sin(J.t * 10 + e.id) * (b.jefe ? .02 : .06);
@@ -868,6 +880,15 @@ function dibujar() {
     g.beginPath(); g.arc(joy.x0, joy.y0, 52, 0, 7); g.fill(); g.stroke();
     g.fillStyle = 'rgba(255,176,46,.7)'; g.beginPath(); g.arc(joy.x0 + jx * k, joy.y0 + jy * k, 22, 0, 7); g.fill();
   }
+  for (const e of J.en) {
+    if (e.elite !== 2 && !E[e.k].jefe) continue;
+    const sx = W / 2 + (e.x - J.cam.x) * s, sy = H / 2 + (e.y - J.cam.y) * s;
+    if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
+    const an = Math.atan2(sy - H / 2, sx - W / 2), m2 = 26, k = Math.min((W / 2 - m2) / Math.abs(Math.cos(an) || 1e-6), (H / 2 - m2) / Math.abs(Math.sin(an) || 1e-6));
+    const ax = W / 2 + Math.cos(an) * k, ay = H / 2 + Math.sin(an) * k;
+    g.save(); g.translate(ax, ay); g.rotate(an); g.fillStyle = E[e.k].jefe ? '#ff4d5e' : '#ffb02e'; g.strokeStyle = '#0b0f14'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-4, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
+  }
   if (J.rojo > 0) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .7); gr.addColorStop(0, 'rgba(255,40,40,0)'); gr.addColorStop(1, `rgba(255,40,40,${J.rojo})`); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 }
 
@@ -885,7 +906,7 @@ function hud() {
   const jb = $('#jefeBar'), j = J.jefesVivos[0];
   if (j) { jb.hidden = false; $('#jefeN').textContent = E[j.k].n + (J.jefesVivos.length > 1 ? ` (+${J.jefesVivos.length - 1})` : ''); $('#jefeV').style.width = (100 * Math.max(0, j.hp) / j.max) + '%'; }
   else jb.hidden = true;
-  $('#hSig').textContent = J.reyVino ? '' : `Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)}`;
+  $('#hSig').textContent = (J.reyVino ? '' : `Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)} · `) + `Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}`;
 }
 const slot = (ic, n, t, cls) => `<span class="slot ${cls}" title="${t}">${SP.icono(ic)}<b>${n}</b></span>`;
 function pintarArmas() {
@@ -901,32 +922,52 @@ function aviso(tx, jefe) {
 // ---------- pausa ----------
 const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : Math.round(n).toLocaleString('es-MX');
 function pintarPausa() {
-  const tot = Object.values(J.armas).reduce((s, a) => s + a.dmg, 0) || 1;
-  const filas = Object.keys(J.armas).map(k => {
-    const a = J.armas[k], d = ARM[k], dps = a.dmg / Math.max(1, J.t - a.adq);
-    return `<tr><td><span class="mini">${SP.icono(d.ic)}</span>${d.n}${d.niv ? ` <small>Nv ${a.n}</small>` : ''}</td><td><span class="chip ${d.clase}">${CLASE[d.clase]}</span></td><td>${fmt(a.dmg)}</td><td>${fmt(dps)}/s</td><td>${Math.round(100 * a.dmg / tot)} %</td></tr>`;
-  }).join('');
-  const dpsT = Object.values(J.armas).reduce((s, a) => s + a.dmg / Math.max(1, J.t - a.adq), 0);
-  $('#pAt').innerHTML = `<table><thead><tr><th></th><th></th><th>Daño</th><th>Por segundo</th><th>%</th></tr></thead><tbody>${filas}</tbody><tfoot><tr><td>Total · ${nAt()}/${RANURAS}</td><td></td><td>${fmt(tot)}</td><td>${fmt(dpsT)}/s</td><td></td></tr></tfoot></table>`;
-  $('#pSo').innerHTML = nSo() ? Object.keys(J.sop).map(k => `<span class="chipso">${SP.icono(SOP[k].ic)}${SOP[k].n} <small>Nv ${J.sop[k]}</small></span>`).join('') + `<span class="mute"> ${nSo()}/${RANURAS}</span>` : '<p class="mute">Todavía no tienes soportes.</p>';
+  const p = J.pj, m = mods();
+  const tot = Object.values(J.armas).reduce((t, a) => t + a.dmg, 0) || 1;
+  const prox = (J.reyVino ? '' : `<span>👹 Jefe en ${reloj((J.jefeN + 1) * CICLO_JEFE - J.t)}</span>`) + `<span>📦 Élite en ${reloj((J.eliteN + 1) * 60 - J.t)}</span>`;
+  $('#pRes').innerHTML = `<span>⏱ ${reloj(J.t)}</span><span>Nv ${p.niv}</span><span>⚙ ${J.kills} chatarra</span>${prox}`;
+  const pips = n => `<i class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</i>`;
+  // ataques: ranuras con barra de daño
+  const filas = Object.keys(J.armas).sort((x, y) => J.armas[y].dmg - J.armas[x].dmg).map(k => {
+    const a = J.armas[k], d = ARM[k], dps = a.dmg / Math.max(1, J.t - a.adq), pc = Math.round(100 * a.dmg / tot);
+    return `<div class="ranura ${d.clase}"><span class="caja-ic">${SP.icono(d.ic)}</span><div class="info"><div class="nom"><b>${d.n}</b><span class="chip ${d.clase}">${CLASE[d.clase]}</span>${d.niv ? pips(a.n) : ''}</div>
+      <div class="barra"><i style="width:${pc}%"></i></div><div class="nums"><span>${fmt(a.dmg)} daño</span><span>${fmt(dps)}/s</span><span>${pc} %</span></div></div></div>`;
+  });
+  for (let i = nAt(); i < RANURAS; i++) filas.push('<div class="ranura vacia"><span class="caja-ic"></span><div class="info"><span class="mute">Ranura libre</span></div></div>');
+  const dpsT = Object.values(J.armas).reduce((t, a) => t + a.dmg / Math.max(1, J.t - a.adq), 0);
+  $('#pAtN').textContent = `${nAt()}/${RANURAS} · ${fmt(tot)} daño · ${fmt(dpsT)}/s`;
+  $('#pAt').innerHTML = filas.join('');
+  // soportes: tuercas con su nivel
+  const so = Object.keys(J.sop).map(k => `<div class="hexa"><span class="hx">${SP.icono(SOP[k].ic)}</span><b>${SOP[k].n}</b>${pips(J.sop[k])}</div>`);
+  for (let i = nSo(); i < RANURAS; i++) so.push('<div class="hexa vacia"><span class="hx"></span><b class="mute">Libre</b></div>');
+  $('#pSoN').textContent = `${nSo()}/${RANURAS}`;
+  $('#pSo').innerHTML = so.join('');
+  // planos de fusión
+  const ic = i => `<span class="pic">${SP.icono(i)}</span>`;
   const rec = [];
   for (const k of FUSIONES) {
-    const [a, s] = ARM[k].de; if (!J.armas[a]) continue;
-    const okA = J.armas[a].n >= MAXN, okS = !!J.sop[s];
-    rec.push(`<li class="${okA && okS ? 'lista' : ''}"><span class="${okA ? 'ok' : ''}">${ARM[a].n} ${okA ? '✓' : `Nv ${J.armas[a].n}/${MAXN}`}</span> + <span class="${okS ? 'ok' : ''}">${SOP[s].n}${okS ? ' ✓' : ''}</span> → <b>${ARM[k].n}</b></li>`);
+    const [a, sp] = ARM[k].de; if (!J.armas[a]) continue;
+    const okA = J.armas[a].n >= MAXN, okS = !!J.sop[sp], ok = okA && okS;
+    const falta = ok ? '¡Lista! Abre un cofre' : [!okA && `${ARM[a].n} Nv ${J.armas[a].n}/${MAXN}`, !okS && `falta ${SOP[sp].n}`].filter(Boolean).join(' · ');
+    rec.push(`<li class="${ok ? 'lista' : ''}">${ic(ARM[a].ic)}<em>+</em>${ic(SOP[sp].ic)}<em>→</em>${ic(ARM[k].ic)}<div><b>${ARM[k].n}</b><small>${falta}</small></div></li>`);
   }
   for (const k of SUPERS) {
-    const [a, b] = ARM[k].de; if (!J.armas[a] && !J.armas[b]) continue;
-    rec.push(`<li class="${J.armas[a] && J.armas[b] ? 'lista' : ''}"><span class="${J.armas[a] ? 'ok' : ''}">${ARM[a].n}</span> + <span class="${J.armas[b] ? 'ok' : ''}">${ARM[b].n}</span> → <b class="sup">${ARM[k].n}</b></li>`);
+    const [a, b2] = ARM[k].de; if (!J.armas[a] && !J.armas[b2]) continue;
+    const ok = J.armas[a] && J.armas[b2];
+    rec.push(`<li class="sup ${ok ? 'lista' : ''}">${ic(ARM[a].ic)}<em>+</em>${ic(ARM[b2].ic)}<em>→</em>${ic(ARM[k].ic)}<div><b>${ARM[k].n}</b><small>${ok ? '¡Lista! Abre un cofre' : `falta ${J.armas[a] ? ARM[b2].n : ARM[a].n}`}</small></div></li>`);
   }
-  $('#pFu').innerHTML = rec.length ? `<ul class="recetas">${rec.join('')}</ul>` : '<p class="mute">Sube un ataque al nivel 5 y consigue su soporte para fusionarlos.</p>';
-  const m = mods(), p = J.pj;
-  const est = [['Vida', `${Math.ceil(p.vida)} / ${p.max}`], ['Armadura', m.arm], ['Regeneración', `${m.reg} /s`], ['Daño', `×${m.dmg.toFixed(2)}`], ['Crítico', `${Math.round(m.crit * 100)} %`], ['Recarga', `${Math.round((m.cd - 1) * 100)} %`],
-    ['Área', `+${Math.round((m.area - 1) * 100)} %`], ['Proyectiles', `+${m.cant}`], ['Velocidad', Math.round(150 * m.vel)], ['Imán', `+${Math.round((m.iman - 1) * 100)} %`], ['Suerte', `+${Math.round((m.suerte - 1) * 100)} %`], ['Escudo', m.escudo ? `cada ${m.escudo} s` : '—']];
-  $('#pEst').innerHTML = est.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#pFu').innerHTML = rec.length ? `<ul class="planos">${rec.join('')}</ul>` : '<p class="nota">Sube un ataque al nivel 5 y consigue su soporte. Al abrir un cofre podrás fusionarlos.</p>';
+  // medidores del robot
+  const med = [['❤️', 'Vida', `${Math.ceil(p.vida)}/${p.max}`, p.vida / p.max], ['🛡️', 'Armadura', m.arm], ['🔧', 'Regeneración', `${m.reg}/s`], ['💥', 'Daño', `×${m.dmg.toFixed(2)}`], ['🎯', 'Crítico', `${Math.round(m.crit * 100)} %`], ['⏱️', 'Recarga', `${Math.round((m.cd - 1) * 100)} %`],
+    ['🔋', 'Área', `+${Math.round((m.area - 1) * 100)} %`], ['🔩', 'Proyectiles', `+${m.cant}`], ['🛞', 'Velocidad', Math.round(150 * m.vel)], ['🧲', 'Imán', `+${Math.round((m.iman - 1) * 100)} %`], ['🍀', 'Suerte', `+${Math.round((m.suerte - 1) * 100)} %`], ['🔵', 'Escudo', m.escudo ? `cada ${m.escudo} s` : '—']];
+  const tiles = L => L.map(([e, a, b, f]) => `<div class="med"><span class="e">${e}</span><span class="l">${a}</span><b>${b}</b>${f != null ? `<i class="mb"><i style="width:${Math.round(f * 100)}%"></i></i>` : ''}</div>`).join('');
+  $('#pEst').innerHTML = tiles(med);
   const D = dif(J.t);
-  const run = [['Tiempo', reloj(J.t)], ['Nivel', p.niv], ['Chatarra derrotada', J.kills], ['Élites', J.est.elites], ['Jefes derrotados', J.est.jefes], ['Fusiones', J.est.fusiones], ['Daño hecho', fmt(J.est.dano)], ['Daño recibido', fmt(J.est.recibido)], ['Vida recuperada', fmt(J.est.curado)], ['Golpes bloqueados', J.est.bloqueos], ['Tuercas', J.est.tuercas], ['Lo que más te golpeó', Object.entries(J.est.por || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k === 'bala' ? 'disparos' : k === 'aplastar' ? 'aplastón' : E[k] ? E[k].n : k).join(', ') || '—'], ['Vida de los enemigos', `×${D.hp.toFixed(1)}`], ['Velocidad de los enemigos', `×${D.v.toFixed(2)}`], ['Daño de los enemigos', `×${D.dmg.toFixed(1)}`]];
-  $('#vEs').innerHTML = `<h3>Estadísticas de la partida</h3><div class="grid">${run.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+  const golpe = Object.entries(J.est.por || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k === 'bala' ? 'disparos' : k === 'aplastar' ? 'aplastón' : E[k] ? E[k].n : k).join(', ') || '—';
+  const run = [['⏱', 'Tiempo', reloj(J.t)], ['⭐', 'Nivel', p.niv], ['⚙', 'Chatarra derrotada', J.kills], ['📦', 'Élites', J.est.elites], ['👹', 'Jefes derrotados', J.est.jefes], ['✨', 'Fusiones', J.est.fusiones],
+    ['💥', 'Daño hecho', fmt(J.est.dano)], ['🩹', 'Daño recibido', fmt(J.est.recibido)], ['🔧', 'Vida recuperada', fmt(J.est.curado)], ['🔵', 'Golpes bloqueados', J.est.bloqueos], ['🔩', 'Tuercas', J.est.tuercas], ['🤕', 'Lo que más te golpeó', golpe]];
+  const ene = [['❤️', 'Vida de los enemigos', `×${D.hp.toFixed(1)}`], ['💨', 'Velocidad de los enemigos', `×${D.v.toFixed(2)}`], ['💢', 'Daño de los enemigos', `×${D.dmg.toFixed(1)}`]];
+  $('#vEs').innerHTML = `<section class="placa ancha"><h3 class="etq">📋 Bitácora de la partida</h3><div class="medidores">${tiles(run)}</div></section><section class="placa ancha peligro"><h3 class="etq">⚠️ Qué tan fuerte viene la chatarra</h3><div class="medidores">${tiles(ene)}</div></section>`;
 }
 function vista(v) {
   ['vPrin', 'vAj', 'vEs'].forEach(id => $('#' + id).hidden = id !== v);
@@ -953,8 +994,8 @@ function pintarRecords() {
 }
 function pintarGuia() {
   const ic = i => `<span class="mini">${SP.icono(i)}</span>`;
-  $('#guia').innerHTML = `<h4>Fusiones: ataque al nivel 5 + su soporte</h4><ul class="recetas">${FUSIONES.map(k => { const [a, s] = ARM[k].de; return `<li>${ic(ARM[a].ic)}${ARM[a].n} + ${ic(SOP[s].ic)}${SOP[s].n} → <b>${ARM[k].n}</b></li>`; }).join('')}</ul>
-    <h4>Súper fusiones: dos fusiones</h4><ul class="recetas">${SUPERS.map(k => { const [a, b] = ARM[k].de; return `<li>${ARM[a].n} + ${ARM[b].n} → <b class="sup">${ARM[k].n}</b></li>`; }).join('')}</ul>`;
+  $('#guia').innerHTML = `<h4>Fusiones (en un cofre): ataque al nivel 5 + su soporte</h4><ul class="recetas">${FUSIONES.map(k => { const [a, s] = ARM[k].de; return `<li>${ic(ARM[a].ic)}${ARM[a].n} + ${ic(SOP[s].ic)}${SOP[s].n} → <b>${ARM[k].n}</b></li>`; }).join('')}</ul>
+    <h4>Súper fusiones (en un cofre): dos fusiones</h4><ul class="recetas">${SUPERS.map(k => { const [a, b] = ARM[k].de; return `<li>${ARM[a].n} + ${ARM[b].n} → <b class="sup">${ARM[k].n}</b></li>`; }).join('')}</ul>`;
 }
 function empezar() {
   audio();
