@@ -2,12 +2,14 @@
 
 Juego de supervivencia con el robot de Tuercas: te mueves, tus armas disparan solas y aguantas 15 minutos de chatarra.
 
-- **Controles:** arrastra el dedo en cualquier parte (palanca virtual) o usa WASD / flechas. `Esc` o `P` pausa; `1`–`3` eligen mejora.
-- **Armas:** Lanzatuercas, Chispa, Engranes, Mancha de aceite y Pulso (nivel 1 a 5).
-- **Mejoras:** Blindaje, Ruedas, Imán, Turbo, Potencia y Reparación (hasta 4 de cada tipo a la vez).
-- **Evoluciones:** arma al nivel 5 + su mejora compañera: Metralla, Tormenta magnética, Sierra circular, Derrame y Sobrecarga.
-- **Jefes:** Aspiradora gigante (5:00) y La Compactadora (10:00); hordas a los 3:00, 7:30 y 12:00.
-- **Récords:** los 10 mejores tiempos en el navegador (fase 1, sin cuenta todavía).
+- **Controles:** arrastra el dedo en cualquier parte (palanca virtual) o usa WASD / flechas. `Esc` o `P` pausa; `1`–`4` eligen mejora.
+- **12 ataques** (máximo 6 a la vez, nivel 1 a 5): Lanzatuercas, Chispa, Engranes, Mancha de aceite, Pulso, Llave bumerán, Láser, Clavos, Misiles, Lanzallamas, Minas y Martillo.
+- **12 soportes** (máximo 6): Blindaje, Ruedas, Imán, Turbo, Potencia, Reparación, Batería, Duplicador, Mira, Propulsor, Tornillo de la suerte y Escudo de energía.
+- **12 fusiones** (ataque al nivel 5 + su soporte) y **6 súper fusiones** (dos fusiones). La lista está en «Cómo se juega» y en la pausa.
+- **Dificultad:** con el tiempo los enemigos ganan vida, velocidad y daño; desde los 5:00 aparecen élites y los drones disparan.
+- **Jefes:** uno cada 2:30 (Aspiradora gigante, La Compactadora, Grúa magnética; cada vuelta más fuertes). A los 15:00 llega el Rey Chatarra: derrotarlo gana la partida.
+- **Pausa:** daño y daño por segundo de cada ataque, soportes, fusiones posibles, estadísticas, y ajustes de música, efectos, sacudida y números de daño.
+- **Récords:** los 10 mejores en el navegador (sin cuenta todavía).
 
 ## Archivos
 
@@ -26,7 +28,7 @@ python -m http.server 8765
 
 y abre `http://127.0.0.1:8765/chatarreria/`.
 
-Modo de prueba: `?prueba` (piloto automático), `&t=296` (empieza en ese segundo), `&sim=60` (simula 60 s de golpe), `&manual` (no elige mejoras solo).
+Modo de prueba: `?prueba` (piloto automático), `&t=296` (empieza en ese segundo), `&sim=60` (simula 60 s de golpe), `&manual` (no elige mejoras solo), `&armas=sierra,laser` y `&sop=iman` (empieza con ese equipo), `&quieto` (no se mueve), `&pausa` (abre la pausa).
 
 ## Plan
 

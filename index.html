@@ -55,11 +55,12 @@ h2{margin:.2em 0;font-weight:900}
 #jefeBar b{font-size:.85rem;color:#ff8a94;text-shadow:0 2px 0 #000}
 #jefeBar .bar{height:10px;border-radius:6px;background:#0b0f14cc;border:1px solid #ff4d5e88;overflow:hidden}
 #jefeBar .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d5e,#ff8a94)}
-#armasHud{position:absolute;left:8px;top:64px;display:flex;flex-direction:column;gap:4px}
-.slot{position:relative;width:34px;height:34px;border-radius:10px;background:#0b0f14aa;border:1px solid #ffffff22;display:grid;place-items:center}
+#hAt,#hSo{position:absolute;top:70px;display:flex;flex-direction:column;gap:4px}#hAt{left:8px}#hSo{left:46px}
+#hSig{text-align:center;font-size:.78rem;font-weight:800;color:var(--mute);text-shadow:0 1px 0 #000;margin-top:-4px}
+.slot{position:relative;width:32px;height:32px;border-radius:10px;background:#0b0f14aa;border:1px solid #ffffff22;display:grid;place-items:center}
 .slot.pas{border-radius:50%}
-.slot.evo{border-color:var(--evo);box-shadow:0 0 8px #ffd23f88}
-.slot svg{width:24px;height:24px}
+.slot.fusion{border-color:var(--evo);box-shadow:0 0 8px #ffd23f88}.slot.super{border-color:#d69bff;box-shadow:0 0 10px #b06bffaa}
+.slot svg{width:22px;height:22px}
 .slot b{position:absolute;right:-4px;bottom:-4px;font-size:.7rem;background:#141a22;border:1px solid #ffffff33;border-radius:8px;padding:0 4px;line-height:1.3}
 .vida{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,70%);height:16px;border-radius:9px;background:#0b0f14cc;border:1px solid #ffffff33;overflow:hidden}
 .vida i{display:block;height:100%;width:100%;background:linear-gradient(#7be3ae,#3fb57a)}
@@ -72,12 +73,15 @@ h2{margin:.2em 0;font-weight:900}
 #ops{display:grid;gap:10px;margin-top:12px}
 .op{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid #ffffff22;background:linear-gradient(#26313d,#1b232d);box-shadow:0 5px 0 #0b0f14;transition:transform .12s}
 .op:hover,.op:focus-visible{transform:translateY(-3px);border-color:var(--acc)}
-.op.evo{border-color:var(--evo);background:linear-gradient(#3a3216,#231e0c);box-shadow:0 5px 0 #0b0f14,0 0 18px #ffd23f55}
+.op.sop{background:linear-gradient(#22303a,#18222b)}.op.sop .ic{border-radius:50%}
+.op.fusion{border-color:var(--evo);background:linear-gradient(#3a3216,#231e0c);box-shadow:0 5px 0 #0b0f14,0 0 18px #ffd23f55}
+.op.super{border-color:#d69bff;background:linear-gradient(#33204a,#1e1230);box-shadow:0 5px 0 #0b0f14,0 0 22px #b06bff77}
+.op .ic{position:relative;margin-right:6px}.op .ic2{position:absolute;right:-8px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#141a22;border:1px solid #ffffff33;display:grid;place-items:center}.op .ic2 svg{width:18px;height:18px}
 .op .ic{flex:none;width:56px;height:56px;border-radius:14px;background:#0b0f1499;display:grid;place-items:center}
 .op .ic svg{width:42px;height:42px}
 .op .tx{flex:1;display:flex;flex-direction:column}
 .op small{color:var(--acc);font-weight:800;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
-.op.evo small{color:var(--evo)}
+.op.fusion small{color:var(--evo)}.op.super small{color:#d69bff}
 .op b{font-size:1.1rem}
 .op .tx span{color:var(--mute);font-size:.9rem}
 .op kbd{font:inherit;font-size:.75rem;color:var(--mute);border:1px solid #ffffff33;border-radius:6px;padding:0 6px}
@@ -88,6 +92,41 @@ h2{margin:.2em 0;font-weight:900}
 .datos small{color:var(--mute)}
 .armas-fin{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #fPos{color:var(--evo);font-weight:900;min-height:1.4em}
+/* pausa */
+.ventana{width:min(720px,100%);background:linear-gradient(#24476e,#1a3557);border:3px solid #cfe3ff;border-radius:16px;padding:16px 18px;box-shadow:0 0 0 3px #0b1a2e,0 20px 40px #000a;text-align:left}
+.ventana h2{text-align:center;font-size:1.6rem}
+.teclas{text-align:center;color:#cfe3ff;font-size:.85rem;margin:2px 0 10px}
+.teclas kbd{font:inherit;font-weight:800;border:1px solid #cfe3ff88;border-radius:5px;padding:0 5px;background:#0b1a2e66}
+.ventana .fila-b{margin:8px 0 12px}
+.ventana .btn{background:#0b1a2e66;border-color:#cfe3ffaa}
+.ventana .btn.pri{background:var(--acc);border-color:var(--acc);color:#2a1d00}
+.ventana .btn.on{background:#cfe3ff;color:#14243a}
+.ventana h3{color:var(--acc);font-size:1rem;margin:12px 0 6px}
+.ventana table{width:100%;border-collapse:collapse;font-size:.9rem}
+.ventana th{color:#cfe3ff;font-size:.75rem;font-weight:700;text-align:right;padding:2px 6px}
+.ventana td{padding:4px 6px;border-top:1px solid #cfe3ff22;text-align:right;font-variant-numeric:tabular-nums}
+.ventana td:first-child,.ventana td:nth-child(2){text-align:left}
+.ventana tfoot td{font-weight:900;border-top:2px solid #cfe3ff55}
+.ventana td small{color:#cfe3ff;font-size:.75rem}
+.mini{display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:5px}.mini svg{width:100%;height:100%}
+.chip{font-size:.7rem;font-weight:800;padding:1px 8px;border-radius:6px;background:#9aa6b2;color:#14243a}
+.chip.fusion{background:var(--evo)}.chip.super{background:#d69bff}
+.chipso{display:inline-flex;align-items:center;gap:5px;margin:2px 6px 2px 0;padding:3px 9px 3px 4px;border-radius:20px;background:#0b1a2e66;border:1px solid #cfe3ff33;font-size:.88rem}
+.chipso svg{width:20px;height:20px}.chipso small{color:#cfe3ff}
+.recetas{list-style:none;margin:0;padding:0;font-size:.88rem}
+.recetas li{padding:3px 0;color:#cfe3ffaa}
+.recetas li .ok{color:#9dff9d}
+.recetas li b{color:var(--evo)}.recetas li b.sup{color:#d69bff}
+.recetas li.lista{color:#fff}.recetas li.lista::before{content:'⚡ '}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}
+.grid div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #cfe3ff22;font-size:.88rem}
+.grid span{color:#cfe3ff}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.ventana{padding:12px}.ventana td:nth-child(2){display:none}}
+.ajuste{display:flex;align-items:center;gap:12px;margin:10px 0}
+.ajuste label{min-width:90px;font-weight:800}
+.ajuste input[type=range]{flex:1;accent-color:var(--acc)}
+.ajuste input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+#guia h4{margin:10px 0 4px;color:var(--acc)}#guia .recetas li{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){#logo svg{animation:none}.op{transition:none}}
 </style>
 </head>
@@ -97,8 +136,9 @@ h2{margin:.2em 0;font-weight:900}
 <div id="hud" hidden>
   <div class="xp"><i id="xpb"></i></div>
   <div class="arriba"><span id="hNiv">Nv 1</span><span id="hT">00:00</span><span id="hK">⚙ 0</span><button id="bPausa" aria-label="Pausa">⏸</button></div>
+  <div id="hSig"></div>
   <div id="jefeBar" hidden><b id="jefeN"></b><div class="bar"><i id="jefeV"></i></div></div>
-  <div id="armasHud"></div>
+  <div id="hAt"></div><div id="hSo"></div>
   <div class="vida"><i id="vidaB"></i><span id="vidaT"></span></div>
 </div>
 <div id="aviso" aria-live="polite"></div>
@@ -107,18 +147,19 @@ h2{margin:.2em 0;font-weight:900}
   <div class="caja">
     <div id="logo"></div>
     <h1><small>Tuercas</small>Chatarrería</h1>
-    <p class="mute">Tu robot contra montañas de chatarra. Las armas disparan solas: tú muévete, junta tuercas y elige mejoras. Aguanta 15 minutos.</p>
+    <p class="mute">Tu robot contra montañas de chatarra. Tus ataques disparan solos: muévete, junta tuercas, fusiona ataques y vence al Rey Chatarra.</p>
     <div class="fila-b"><button id="bJugar" class="btn pri">Jugar</button><button id="bComo" class="btn">Cómo se juega</button></div>
     <div id="como" class="panel" hidden>
       <h3>Cómo se juega</h3>
       <ul>
-        <li><b>Moverte:</b> arrastra el dedo en cualquier parte de la pantalla (o usa WASD / flechas).</li>
-        <li><b>Atacar:</b> tus armas disparan solas.</li>
-        <li><b>Tuercas de colores:</b> recógelas para subir de nivel y elegir una mejora.</li>
-        <li><b>Evoluciones:</b> un arma al nivel 5 más su mejora compañera se convierte en algo mucho más fuerte. Lanzatuercas + Potencia, Chispa + Imán, Engranes + Blindaje, Aceite + Ruedas, Pulso + Turbo.</li>
-        <li><b>Jefes:</b> a los 5 y a los 10 minutos. Sueltan un cofre.</li>
-        <li>Latas de aceite curan; el imán atrae todas las tuercas.</li>
+        <li><b>Moverte:</b> arrastra el dedo en cualquier parte de la pantalla (o usa WASD / flechas). Esc o P: pausa.</li>
+        <li><b>Atacar:</b> tus ataques disparan solos. Recoge tuercas para subir de nivel y elegir mejoras.</li>
+        <li><b>Ataques y soportes:</b> puedes llevar hasta 6 ataques y 6 soportes, cada uno hasta el nivel 5.</li>
+        <li><b>Fusión:</b> un ataque al nivel 5 + su soporte se fusionan en un ataque mucho más fuerte. Dos fusiones compatibles forman una <b>súper fusión</b>.</li>
+        <li><b>Jefes:</b> uno cada 2:30, cada vez más fuertes; sueltan un cofre. A los 15:00 llega el <b>Rey Chatarra</b>: derrótalo para ganar.</li>
+        <li>Con el tiempo los enemigos son más rápidos y pegan más: no te quedes quieto.</li>
       </ul>
+      <div id="guia"></div>
     </div>
     <div class="panel"><h3>🏆 Tus mejores partidas</h3><div id="records"></div></div>
     <a class="casa" href="../juegos/">🏠 Todos los juegos</a>
@@ -130,8 +171,25 @@ h2{margin:.2em 0;font-weight:900}
 </section>
 
 <section id="pausa" class="capa" hidden>
-  <div class="caja"><h2>Pausa</h2><div id="pArmas" class="armas-fin"></div>
-    <div class="fila-b"><button id="bSigue" class="btn pri">Seguir</button><button id="bSalir" class="btn">Terminar partida</button></div></div>
+  <div class="ventana">
+    <h2>Pausa</h2>
+    <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>-<kbd>4</kbd> elegir mejora · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
+    <div class="fila-b"><button id="bSigue" class="btn pri">Seguir</button><button class="btn" data-vista="vAj">Ajustes</button><button class="btn" data-vista="vEs">Estadísticas</button><button id="bSalir" class="btn">Terminar partida</button></div>
+    <div id="vPrin">
+      <h3>Tus ataques</h3><div id="pAt"></div>
+      <h3>Tus soportes</h3><div id="pSo"></div>
+      <h3>Fusiones</h3><div id="pFu"></div>
+      <h3>Tus estadísticas</h3><div id="pEst" class="grid"></div>
+    </div>
+    <div id="vAj" hidden>
+      <h3>Ajustes</h3>
+      <div class="ajuste"><label for="aMu">🎵 Música</label><input id="aMu" type="range" min="0" max="100"></div>
+      <div class="ajuste"><label for="aFx">🔊 Efectos</label><input id="aFx" type="range" min="0" max="100"></div>
+      <div class="ajuste"><input id="aSa" type="checkbox"><label for="aSa">Sacudir la pantalla con los golpes</label></div>
+      <div class="ajuste"><input id="aNu" type="checkbox"><label for="aNu">Mostrar números de daño</label></div>
+    </div>
+    <div id="vEs" hidden></div>
+  </div>
 </section>
 
 <section id="fin" class="capa" hidden>
@@ -139,9 +197,9 @@ h2{margin:.2em 0;font-weight:900}
     <div class="fila-b"><button id="bOtra" class="btn pri">Otra vez</button><button id="bMenu" class="btn">Menú</button></div></div>
 </section>
 
-<script>const APP_VERSION = 1;</script>
-<script src="sprites.js?v=1"></script>
-<script src="juego.js?v=1"></script>
+<script>const APP_VERSION = 2;</script>
+<script src="sprites.js?v=2"></script>
+<script src="juego.js?v=2"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
