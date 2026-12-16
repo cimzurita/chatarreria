@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141a22">
+<meta name="description" content="Tuercas: Chatarrería. Sobrevive 15 minutos a la chatarra con tu robot.">
+<title>Tuercas: Chatarrería</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141a22;--felt:#22303d;--felt2:#0b0f14;--ink:#ecf1f5;--mute:#a4b0bc;--acc:#ffb02e;--bad:#ff6b5b;--good:#5fd39a;--evo:#ffd23f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:2px solid #ffffff2a;background:#ffffff12;border-radius:14px;padding:.7em 1.3em;font-weight:800}
+.btn.pri{background:var(--acc);color:#2a1d00;border-color:var(--acc);box-shadow:0 4px 0 #a86a00}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a00}
+.capa{position:fixed;inset:0;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 35%,#22303de6,#141a22f0 60%,#0b0f14f5);overflow:auto;z-index:5}
+.caja{width:min(460px,100%);text-align:center}
+h1{font-weight:900;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.05;margin:.2em 0;letter-spacing:-.01em}
+h1 small{display:block;font-size:.45em;color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
+h2{margin:.2em 0;font-weight:900}
+.mute{color:var(--mute)}
+#logo svg{width:120px;height:128px;filter:drop-shadow(0 10px 8px #0008);animation:flota 2.4s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-6px)}}
+.fila-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.panel{background:#0b0f1480;border:1px solid #ffffff1a;border-radius:16px;padding:12px 14px;text-align:left;margin-top:12px}
+.panel h3{margin:0 0 6px;font-size:1rem}
+#records ol{margin:0;padding-left:1.6em}
+#records li{display:flex;gap:8px;align-items:baseline;padding:3px 0}
+#records li b{font-variant-numeric:tabular-nums}
+#records li span{color:var(--mute);font-size:.9em}
+#records li small{margin-left:auto;color:var(--mute)}
+#como ul{margin:0;padding-left:1.2em}
+#como li{margin:4px 0}
+.casa{display:inline-block;margin-top:12px;color:inherit;opacity:.8;text-decoration:none;font-weight:700}
+/* marcador */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.xp{height:10px;background:#0b0f14cc;border-bottom:1px solid #ffffff22}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fa7ff,#7ff3ff);box-shadow:0 0 8px #3fa7ff}
+.arriba{display:flex;align-items:center;gap:10px;padding:6px 10px;font-weight:900;text-shadow:0 2px 0 #000a}
+.arriba #hT{flex:1;text-align:center;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.arriba #hNiv,.arriba #hK{min-width:64px}
+.arriba #hK{text-align:right}
+#bPausa{pointer-events:auto;border:2px solid #ffffff2a;background:#0b0f14aa;border-radius:12px;width:40px;height:40px;font-size:1rem}
+#jefeBar{margin:2px auto 0;width:min(420px,86%);text-align:center}
+#jefeBar b{font-size:.85rem;color:#ff8a94;text-shadow:0 2px 0 #000}
+#jefeBar .bar{height:10px;border-radius:6px;background:#0b0f14cc;border:1px solid #ff4d5e88;overflow:hidden}
+#jefeBar .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4d5e,#ff8a94)}
+#armasHud{position:absolute;left:8px;top:64px;display:flex;flex-direction:column;gap:4px}
+.slot{position:relative;width:34px;height:34px;border-radius:10px;background:#0b0f14aa;border:1px solid #ffffff22;display:grid;place-items:center}
+.slot.pas{border-radius:50%}
+.slot.evo{border-color:var(--evo);box-shadow:0 0 8px #ffd23f88}
+.slot svg{width:24px;height:24px}
+.slot b{position:absolute;right:-4px;bottom:-4px;font-size:.7rem;background:#141a22;border:1px solid #ffffff33;border-radius:8px;padding:0 4px;line-height:1.3}
+.vida{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,70%);height:16px;border-radius:9px;background:#0b0f14cc;border:1px solid #ffffff33;overflow:hidden}
+.vida i{display:block;height:100%;width:100%;background:linear-gradient(#7be3ae,#3fb57a)}
+.vida span{position:absolute;inset:0;font-size:.72rem;font-weight:900;text-align:center;line-height:16px;text-shadow:0 1px 0 #000}
+#aviso{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);font-weight:900;font-size:clamp(1.3rem,5.5vw,2rem);text-align:center;text-shadow:0 3px 0 #000,0 0 18px #000;opacity:0;transition:.25s;pointer-events:none;z-index:3;width:90%}
+#aviso.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#aviso.jefe{color:#ff8a94}
+/* subir de nivel */
+#mejora .caja{width:min(520px,100%)}
+#ops{display:grid;gap:10px;margin-top:12px}
+.op{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:16px;border:2px solid #ffffff22;background:linear-gradient(#26313d,#1b232d);box-shadow:0 5px 0 #0b0f14;transition:transform .12s}
+.op:hover,.op:focus-visible{transform:translateY(-3px);border-color:var(--acc)}
+.op.evo{border-color:var(--evo);background:linear-gradient(#3a3216,#231e0c);box-shadow:0 5px 0 #0b0f14,0 0 18px #ffd23f55}
+.op .ic{flex:none;width:56px;height:56px;border-radius:14px;background:#0b0f1499;display:grid;place-items:center}
+.op .ic svg{width:42px;height:42px}
+.op .tx{flex:1;display:flex;flex-direction:column}
+.op small{color:var(--acc);font-weight:800;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+.op.evo small{color:var(--evo)}
+.op b{font-size:1.1rem}
+.op .tx span{color:var(--mute);font-size:.9rem}
+.op kbd{font:inherit;font-size:.75rem;color:var(--mute);border:1px solid #ffffff33;border-radius:6px;padding:0 6px}
+@media (hover:none){.op kbd{display:none}}
+.datos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.datos div{background:#0b0f1480;border:1px solid #ffffff1a;border-radius:12px;padding:8px 4px}
+.datos b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.datos small{color:var(--mute)}
+.armas-fin{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#fPos{color:var(--evo);font-weight:900;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){#logo svg{animation:none}.op{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Campo de juego"></canvas>
+
+<div id="hud" hidden>
+  <div class="xp"><i id="xpb"></i></div>
+  <div class="arriba"><span id="hNiv">Nv 1</span><span id="hT">00:00</span><span id="hK">⚙ 0</span><button id="bPausa" aria-label="Pausa">⏸</button></div>
+  <div id="jefeBar" hidden><b id="jefeN"></b><div class="bar"><i id="jefeV"></i></div></div>
+  <div id="armasHud"></div>
+  <div class="vida"><i id="vidaB"></i><span id="vidaT"></span></div>
+</div>
+<div id="aviso" aria-live="polite"></div>
+
+<section id="menu" class="capa">
+  <div class="caja">
+    <div id="logo"></div>
+    <h1><small>Tuercas</small>Chatarrería</h1>
+    <p class="mute">Tu robot contra montañas de chatarra. Las armas disparan solas: tú muévete, junta tuercas y elige mejoras. Aguanta 15 minutos.</p>
+    <div class="fila-b"><button id="bJugar" class="btn pri">Jugar</button><button id="bComo" class="btn">Cómo se juega</button></div>
+    <div id="como" class="panel" hidden>
+      <h3>Cómo se juega</h3>
+      <ul>
+        <li><b>Moverte:</b> arrastra el dedo en cualquier parte de la pantalla (o usa WASD / flechas).</li>
+        <li><b>Atacar:</b> tus armas disparan solas.</li>
+        <li><b>Tuercas de colores:</b> recógelas para subir de nivel y elegir una mejora.</li>
+        <li><b>Evoluciones:</b> un arma al nivel 5 más su mejora compañera se convierte en algo mucho más fuerte. Lanzatuercas + Potencia, Chispa + Imán, Engranes + Blindaje, Aceite + Ruedas, Pulso + Turbo.</li>
+        <li><b>Jefes:</b> a los 5 y a los 10 minutos. Sueltan un cofre.</li>
+        <li>Latas de aceite curan; el imán atrae todas las tuercas.</li>
+      </ul>
+    </div>
+    <div class="panel"><h3>🏆 Tus mejores partidas</h3><div id="records"></div></div>
+    <a class="casa" href="../juegos/">🏠 Todos los juegos</a>
+  </div>
+</section>
+
+<section id="mejora" class="capa" hidden>
+  <div class="caja"><h2 id="mTit">¡Nivel 2!</h2><div id="mSub" class="mute">Elige una mejora</div><div id="ops"></div></div>
+</section>
+
+<section id="pausa" class="capa" hidden>
+  <div class="caja"><h2>Pausa</h2><div id="pArmas" class="armas-fin"></div>
+    <div class="fila-b"><button id="bSigue" class="btn pri">Seguir</button><button id="bSalir" class="btn">Terminar partida</button></div></div>
+</section>
+
+<section id="fin" class="capa" hidden>
+  <div class="caja"><h2 id="fTit"></h2><div id="fPos"></div><div id="fDatos" class="datos"></div><div id="fArmas" class="armas-fin"></div>
+    <div class="fila-b"><button id="bOtra" class="btn pri">Otra vez</button><button id="bMenu" class="btn">Menú</button></div></div>
+</section>
+
+<script>const APP_VERSION = 1;</script>
+<script src="sprites.js?v=1"></script>
+<script src="juego.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
