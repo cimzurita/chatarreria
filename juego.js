@@ -194,7 +194,7 @@ const sig = n => Math.floor(3 + n * 3 + n * n * .22);
 function nueva() {
   J = { t: 0, pj: { x: 0, y: 0, vida: 100, max: 100, niv: 1, xp: 0, sig: sig(1), inv: 0, mov: 0, ix: 0, fx: 1, fy: 0, esc: 0 },
     armas: {}, sop: {}, en: [], ba: [], eb: [], ge: [], ch: [], pk: [], fx: [], tx: [], pt: [], minas: [], golpes: [], vort: [],
-    kills: 0, jefesVivos: [], jefeN: 0, cam: { x: 0, y: 0 }, sacude: 0, rojo: 0, pausa: false, fin: false, acc: 0, hordas: 0, pend: 0, cofres: 0, eliteN: 0, modoCofre: false,
+    kills: 0, jefesVivos: [], jefeN: 0, cam: { x: 0, y: 0 }, sacude: 0, rojo: 0, pausa: false, fin: false, acc: 0, hordas: 0, pend: 0, cofres: 0, eliteN: 0, modoCofre: false, lleno: false, ban: new Set(), rr: { cambiar: 3, saltar: 3, vetar: 3 },
     est: { dano: 0, recibido: 0, curado: 0, tuercas: 0, elites: 0, jefes: 0, bloqueos: 0, fusiones: 0 } };
   darArma('tuercas');
   if (PRUEBA) {
@@ -266,11 +266,18 @@ function elegir(t) {
   if (t > 60 && r < .56) return 'tornillo';
   return 'lata';
 }
+const topeBasicos = t => Math.round(Math.min(150, 70 + t / 12));
+const contarBasicos = () => { let n = 0; for (const e of J.en) if (!e.muerto && !e.elite && !E[e.k].jefe) n++; return n; };
 function aparecer(dt) {
   const t = J.t;
   let rate = Math.min(18, .8 + t / 50 + (t / 300) ** 2);
   if (J.jefesVivos.length) rate *= .6;
-  J.acc += rate * dt;
+  // tope de enemigos básicos: al llenarse deja de salir chatarra; cuando derrotas la mitad, llega otra oleada (más rápido)
+  const tope = topeBasicos(t), basicos = contarBasicos();
+  if (!J.lleno && basicos >= tope) J.lleno = true;
+  else if (J.lleno && basicos <= tope * .5) { J.lleno = false; J.oleada = 4; }
+  if (J.oleada > 0) { J.oleada -= dt; rate *= 3; }
+  if (J.lleno) J.acc = 0; else J.acc += rate * dt;
   while (J.acc >= 1) { J.acc--; if (J.en.length < 400) enAnillo(elegir(t), radioFuera(), t > 300 && Math.random() < .025); }
   // cada minuto, un élite con más vida y daño que deja un cofre
   if (t >= (J.eliteN + 1) * 60) {
@@ -282,7 +289,7 @@ function aparecer(dt) {
   // hordas a la mitad entre jefes
   if (t >= J.hordas * CICLO_JEFE + 75) {
     J.hordas++; aviso('¡Horda!');
-    const n = 26 + J.hordas * 6, rad = radioFuera() * .8, k = J.hordas % 2 ? 'tornillo' : t > 420 ? 'resorte' : 'dron';
+    const n = Math.max(12, Math.min(26 + J.hordas * 6, Math.round(topeBasicos(t) * 1.3) - contarBasicos())), rad = radioFuera() * .8, k = J.hordas % 2 ? 'tornillo' : t > 420 ? 'resorte' : 'dron';
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; crear(i % 3 ? k : 'lata', J.pj.x + Math.cos(a) * rad, J.pj.y + Math.sin(a) * rad); }
   }
   // un jefe cada 2:30; a los 15:00, el Rey Chatarra; a los 30:00, el Robot de Tuercas (jefe final)
@@ -682,9 +689,9 @@ function contiene(f, k) { const d = ARM[f]; return !!d.de && d.de.some(x => x ==
 const tuvo = k => Object.keys(J.armas).some(a => ARM[a].clase !== 'base' && contiene(a, k));
 function opciones() {
   const L = [], fus = J.modoCofre ? fusionesListas() : [];
-  for (const k in J.armas) if (ARM[k].niv && J.armas[k].n < MAXN) L.push({ k, t: 'arma' });
-  if (nAt() < RANURAS) for (const k of BASES) if (!J.armas[k] && !tuvo(k)) L.push({ k, t: 'arma' });
-  for (const k in SOP) { const n = J.sop[k] || 0; if (n < MAXN && (n > 0 || nSo() < RANURAS)) L.push({ k, t: 'sop' }); }
+  for (const k in J.armas) if (ARM[k].niv && J.armas[k].n < MAXN && !J.ban.has(k)) L.push({ k, t: 'arma' });
+  if (nAt() < RANURAS) for (const k of BASES) if (!J.armas[k] && !tuvo(k) && !J.ban.has(k)) L.push({ k, t: 'arma' });
+  for (const k in SOP) { const n = J.sop[k] || 0; if (n < MAXN && (n > 0 || nSo() < RANURAS) && !J.ban.has(k)) L.push({ k, t: 'sop' }); }
   for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
   const cuantas = (J.sop.suerte || 0) >= 3 ? 4 : 3;
   let r = [...fus, ...L].slice(0, cuantas);
@@ -749,21 +756,55 @@ function abrirMejora() {
   $('#mejora').classList.toggle('cofre', cofre);
   $('#mTit').textContent = cofre ? '📦 ¡Abriste un cofre!' : `¡Nivel ${J.pj.niv - J.pend + 1}!`;
   $('#mSub').textContent = (cofre ? (hayFus ? '¡Puedes fusionar! O elige una mejora.' : 'Elige una mejora. (Para fusionar: ataque al nivel 5 + su soporte.)') : 'Elige una mejora') + ` · Ataques ${nAt()}/${RANURAS} · Soportes ${nSo()}/${RANURAS}`;
-  $('#ops').innerHTML = ops.map((o, i) => { const c = tarjeta(o); return `<button class="op${c.fus ? ' ' + c.fus : ''}${c.sop ? ' sop' : ''}" data-op="${i}"><span class="ic">${SP.icono(c.ic)}${c.ic2 ? `<span class="ic2">${SP.icono(c.ic2)}</span>` : ''}</span><span class="tx"><small>${c.et}</small><b>${c.n}</b><span>${c.tx}</span>${c.pista ? `<em class="pista p${c.pista.ok}">${['🔧', '✅', '⚡'][c.pista.ok]} ${c.pista.tx}</em>` : ''}</span><kbd>${i + 1}</kbd></button>`; }).join('');
+  vetando = false; pintarOps();
   $('#mejora').hidden = false;
   son('nivel');
   setTimeout(() => { const b = $('#ops button'); if (b) b.focus(); }, 50);
   if (PRUEBA && !Q.has('manual')) setTimeout(() => elegirOp(0), 200);
 }
+let vetando = false;
+function pintarOps() {
+  $('#mejora').classList.toggle('vetando', vetando);
+  $('#ops').innerHTML = ops.map((o, i) => { const c = tarjeta(o); return `<button class="op${c.fus ? ' ' + c.fus : ''}${c.sop ? ' sop' : ''}" data-op="${i}"><span class="ic">${SP.icono(c.ic)}${c.ic2 ? `<span class="ic2">${SP.icono(c.ic2)}</span>` : ''}</span><span class="tx"><small>${c.et}</small><b>${c.n}</b><span>${c.tx}</span>${c.pista ? `<em class="pista p${c.pista.ok}">${['🔧', '✅', '⚡'][c.pista.ok]} ${c.pista.tx}</em>` : ''}</span><kbd>${i + 1}</kbd></button>`; }).join('');
+  const r = J.rr, hayVetable = ops.some(o => o.t === 'arma' || o.t === 'sop');
+  $('#acc').innerHTML = vetando
+    ? `<p class="aviso-veto">🚫 Toca la mejora que ya no quieres ver en esta partida</p><button class="btn" data-acc="nover">Cancelar</button>`
+    : `<button class="btn" data-acc="cambiar" ${r.cambiar ? '' : 'disabled'} title="Tecla R">🎲 Cambiar <b>${r.cambiar}</b></button>`
+    + `<button class="btn" data-acc="saltar" ${r.saltar ? '' : 'disabled'} title="Tecla X">⏭ Saltar <b>${r.saltar}</b></button>`
+    + `<button class="btn" data-acc="vetar" ${r.vetar && hayVetable ? '' : 'disabled'} title="Tecla B">🚫 Vetar <b>${r.vetar}</b></button>`;
+  $('#vetados').textContent = J.ban.size ? 'Vetadas: ' + [...J.ban].map(nombreDe).join(', ') : '';
+}
+function accion(a) {
+  if ($('#mejora').hidden) return;
+  const r = J.rr;
+  if (a === 'cambiar' && r.cambiar > 0) { r.cambiar--; vetando = false; ops = opciones(); pintarOps(); son('nivel'); }
+  else if (a === 'saltar' && r.saltar > 0) { r.saltar--; vetando = false; cerrarOp(); }
+  else if (a === 'vetar' && r.vetar > 0) { vetando = !vetando; pintarOps(); }
+  else if (a === 'nover') { vetando = false; pintarOps(); }
+}
+function vetar(i) {
+  const o = ops[i]; if (!o || (o.t !== 'arma' && o.t !== 'sop')) return;
+  J.ban.add(o.k); J.rr.vetar--; vetando = false;
+  aviso(`🚫 ${nombreDe(o.k)} ya no saldrá en esta partida`);
+  const nueva = opciones().find(x => x.t !== 'cura' && !ops.some(y => y.k === x.k));
+  if (nueva) ops[i] = nueva; else ops.splice(i, 1);
+  if (!ops.length) ops = [{ t: 'cura' }];
+  vetando = false; pintarOps();
+}
 function elegirOp(i) {
   if ($('#mejora').hidden || !ops[i]) return;
+  if (vetando) { vetar(i); return; }
   aplicar(ops[i]);
+  cerrarOp();
+}
+function cerrarOp() {
   if (J.modoCofre) J.cofres--; else J.pend--;
   J.modoCofre = false;
   $('#mejora').hidden = true;
   if (J.pend > 0 || J.cofres > 0) abrirMejora(); else { J.pausa = false; ultimo = performance.now(); }
 }
 $('#ops').addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (b) elegirOp(+b.dataset.op); });
+$('#acc').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b && !b.disabled) accion(b.dataset.acc); });
 
 // ---------- pantalla ----------
 let piso = null;
@@ -1065,7 +1106,7 @@ function menu() {
 // ---------- controles ----------
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (!$('#mejora').hidden && /^[1-4]$/.test(k)) { elegirOp(+k - 1); return; }
+  if (!$('#mejora').hidden) { if (/^[1-4]$/.test(k)) { elegirOp(+k - 1); return; } const a = { r: 'cambiar', x: 'saltar', b: 'vetar', escape: 'nover' }[k]; if (a) { accion(a); return; } }
   if ((k === 'escape' || k === 'p') && J && !J.fin) { pausar(!J.pausa); return; }
   teclas.add(k);
 });

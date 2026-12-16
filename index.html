@@ -161,6 +161,14 @@ h2{margin:.2em 0;font-weight:900}
 .teclas kbd{font:inherit;font-weight:800;border:1px solid #56667a;border-radius:5px;padding:0 5px;background:#0b0f14;color:var(--ink)}
 @media (max-width:640px){.taller{width:100%}.tcuerpo{grid-template-columns:minmax(0,1fr);max-height:calc(100dvh - 260px)}.ranuras{grid-template-columns:minmax(0,1fr)}.medidores{grid-template-columns:repeat(2,minmax(0,1fr))}.tbot .btn{font-size:.85rem;padding:.45em .8em}.placa-tit{font-size:1.25rem}}
 #mejora.cofre h2{color:var(--evo)}
+.acc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.acc .btn{background:linear-gradient(#3a4757,#26313d);border:2px solid #56667a;box-shadow:0 3px 0 #0b0f14;padding:.45em .9em;font-size:.92rem;color:var(--ink)}
+.acc .btn b{display:inline-grid;place-items:center;min-width:1.4em;margin-left:4px;border-radius:6px;background:#0b0f14;color:var(--acc);font-size:.8rem}
+.acc .btn:disabled{opacity:.4}
+.aviso-veto{width:100%;margin:0;color:#ff9b8f;font-weight:800}
+.vetados{font-size:.8rem;margin-top:8px}
+#mejora.vetando .op:not(.fusion):not(.super){border-color:#ff6b5b;box-shadow:0 5px 0 #4a1410}
+#mejora.vetando .op.fusion,#mejora.vetando .op.super{opacity:.4;pointer-events:none}
 .ajuste{display:flex;align-items:center;gap:12px;margin:10px 0}
 .ajuste label{min-width:90px;font-weight:800}
 .ajuste input[type=range]{flex:1;accent-color:var(--acc)}
@@ -196,6 +204,7 @@ h2{margin:.2em 0;font-weight:900}
         <li><b>Moverte:</b> arrastra el dedo en cualquier parte de la pantalla (o usa WASD / flechas). Esc o P: pausa.</li>
         <li><b>Atacar:</b> tus ataques disparan solos. Recoge tuercas para subir de nivel y elegir mejoras.</li>
         <li><b>Ataques y soportes:</b> puedes llevar hasta 6 ataques y 6 soportes, cada uno hasta el nivel 5.</li>
+        <li><b>Al subir de nivel:</b> en cada partida puedes 3 veces <b>cambiar</b> las opciones, 3 veces <b>saltar</b> la elección y 3 veces <b>vetar</b> una mejora para que ya no salga.</li>
         <li><b>Élites y cofres:</b> cada minuto aparece un élite (con aura y flecha que lo señala). Destrúyelo: deja un cofre con una mejora.</li>
         <li><b>Fusión:</b> al abrir un cofre, un ataque al nivel 5 + su soporte se fusionan en un ataque mucho más fuerte. Dos fusiones compatibles forman una <b>súper fusión</b>.</li>
         <li><b>Jefes:</b> uno cada 2:30, cada vez más fuertes; sueltan un cofre. A los 15:00 llega el <b>Rey Chatarra</b> y a los 30:00 el jefe final, el <b>Robot de Tuercas</b>: derrótalo para ganar.</li>
@@ -209,7 +218,7 @@ h2{margin:.2em 0;font-weight:900}
 </section>
 
 <section id="mejora" class="capa" hidden>
-  <div class="caja"><h2 id="mTit">¡Nivel 2!</h2><div id="mSub" class="mute">Elige una mejora</div><div id="ops"></div></div>
+  <div class="caja"><h2 id="mTit">¡Nivel 2!</h2><div id="mSub" class="mute">Elige una mejora</div><div id="ops"></div><div id="acc" class="acc"></div><div id="vetados" class="mute vetados"></div></div>
 </section>
 
 <section id="pausa" class="capa" hidden>
@@ -241,7 +250,7 @@ h2{margin:.2em 0;font-weight:900}
       </section>
     </div>
     <div id="vEs" class="tcuerpo" hidden></div>
-    <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>–<kbd>4</kbd> elegir mejora · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
+    <div class="teclas"><kbd>WASD</kbd> moverte · <kbd>1</kbd>–<kbd>4</kbd> elegir mejora · <kbd>R</kbd> cambiar · <kbd>X</kbd> saltar · <kbd>B</kbd> vetar · <kbd>Esc</kbd> pausa · en el celular, arrastra el dedo</div>
     <div class="franja"></div>
   </div>
 </section>
@@ -251,10 +260,10 @@ h2{margin:.2em 0;font-weight:900}
     <div class="fila-b"><button id="bOtra" class="btn pri">Otra vez</button><button id="bMenu" class="btn">Menú</button></div></div>
 </section>
 
-<script>const APP_VERSION = 5;</script>
+<script>const APP_VERSION = 6;</script>
 <script src="../juegos/avatar.js?v=1"></script>
-<script src="sprites.js?v=5"></script>
-<script src="juego.js?v=5b"></script>
+<script src="sprites.js?v=6"></script>
+<script src="juego.js?v=6"></script>
 <script>try { localStorage.setItem('juegos-version-chatarreria', JSON.stringify(APP_VERSION)); } catch (e) {}</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

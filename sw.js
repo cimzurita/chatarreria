@@ -1,7 +1,7 @@
 // Chatarrería: permite jugar sin conexión.
 // Cambia VERSION cada vez que publiques una versión nueva para que los celulares la descarguen,
 // y también APP_VERSION en index.html (es la que se ve en la pantalla de inicio).
-const VERSION = 'chatarreria-v5';
+const VERSION = 'chatarreria-v6';
 const SHELL = [
   './',
   './index.html',
